@@ -2,7 +2,8 @@ name: Update news
 on:
   workflow_dispatch:
   schedule:
-    - cron: "7 */3 * * *"
+    - cron: "3-59/10 * * * *"
+concurrency: update-news
 permissions:
   contents: write
   pages: write
