@@ -9,7 +9,7 @@ nav{width:220px;background:#1b2b40;padding:16px;flex:none}nav h1{color:#d7b66d;f
 nav button{display:block;width:100%;text-align:left;background:none;border:0;color:#e4edf7;padding:10px;border-radius:6px;font:inherit;cursor:pointer}
 nav button.on{background:#d7b66d;color:#142238}
 main{flex:1;padding:20px;max-width:900px}
-input{width:100%;padding:10px;border:1px solid var(--line);border-radius:6px;background:var(--card);color:var(--ink);font:inherit}
+select,input{width:100%;padding:10px;border:1px solid var(--line);border-radius:6px;background:var(--card);color:var(--ink);font:inherit}
 article{background:var(--card);border-left:4px solid var(--gold);padding:12px 14px;margin:10px 0}
 article a{color:var(--ink);font-weight:600}small{color:var(--muted);display:block}
 article button{background:none;border:1px solid var(--line);color:var(--muted);border-radius:4px;cursor:pointer}
@@ -20,13 +20,20 @@ article button{background:none;border:1px solid var(--line);color:var(--muted);b
 <p><b>கற்க கசடறக் கற்பவை கற்றபின் நிற்க அதற்குத் தக</b> <small>திருக்குறள் 391</small></p>
 <h2 id="title"></h2>
 <input id="q" placeholder="Search headlines">
+<select id="topic" aria-label="Exam topic"><option value="">All exam topics</option></select>
 <small id="stamp"></small>
 <div id="list"></div>
 </main>
 <script>
-const tabs=["All","Tamil Nadu","India","World","Economy","Science","Government (PIB)","Saved","Dark mode"];
+const tabs=["All","Current Affairs","PDFs","Dinamani","Tamil Nadu","India","World","Economy","Science","Government (PIB)","Saved","Dark mode"];
 let data=[],tab="All",saved=[];
 try{saved=JSON.parse(localStorage.getItem("saved"))||[];if(localStorage.getItem("dark"))document.body.className="dark"}catch(e){}
+const topics={"Polity":/constitution|parliament|assembly|court|bill\b|amendment|election|governor|நீதிமன்ற|சட்ட|தேர்தல்|ஆளுநர்/i,
+"Economy":/econom|budget|gdp|gst|rbi|bank|inflation|trade|பொருளாதார|பட்ஜெட்|வங்கி/i,
+"Schemes":/scheme|yojana|mission|thittam|திட்டம்|திட்டத்/i,
+"Science":/isro|space|science|satellite|\bAI\b|vaccine|விண்வெளி|அறிவியல்|இஸ்ரோ/i,
+"Environment":/climate|environment|forest|wildlife|species|pollution|monsoon|சுற்றுச்சூழல்|வனம்|பருவமழை/i,
+"Awards and appointments":/award|prize|medal|appoint|sworn|விருது|பதக்க|நியமன/i};
 const $=id=>document.getElementById(id);
 function store(k,v){try{localStorage.setItem(k,v)}catch(e){}}
 function el(t,text){const e=document.createElement(t);if(text)e.textContent=text;return e}
@@ -34,17 +41,18 @@ function draw(){
   $("title").textContent=tab;
   [...$("nav").querySelectorAll("button")].forEach(b=>b.classList.toggle("on",b.textContent===tab));
   const q=$("q").value.toLowerCase();
-  const rows=(tab==="Saved"?saved:data.filter(n=>tab==="All"||n.cat===tab)).filter(n=>n.title.toLowerCase().includes(q));
+  const rows=(tab==="Saved"?saved:data.filter(n=>tab==="All"||n.cat===tab)).filter(n=>n.title.toLowerCase().includes(q)&&(!$("topic").value||topics[$("topic").value].test(n.title)));
   $("list").replaceChildren(...rows.map(n=>{
     const a=el("article"),l=el("a",n.title),has=saved.some(s=>s.link===n.link),b=el("button",has?"Remove":"Save for revision");
     if(/^https?:/.test(n.link)){l.href=n.link;l.target="_blank";l.rel="noopener"}
     b.onclick=()=>{saved=has?saved.filter(s=>s.link!==n.link):[n,...saved];store("saved",JSON.stringify(saved));draw()};
     a.append(l,el("small",n.cat+" | "+n.date),b);return a}));
-  if(!rows.length)$("list").append(el("p",tab==="Saved"?"Save a headline to revise it here.":"No news yet. Run the Update news action."));
+  if(!rows.length)$("list").append(el("p",tab==="Saved"?"Save a headline to revise it here.":"Nothing here yet. Try another topic or run Update news."));
 }
 tabs.forEach(t=>{const b=el("button",t);b.onclick=()=>{
   if(t==="Dark mode"){store("dark",document.body.classList.toggle("dark")?"1":"");return}
   tab=t;draw()};$("nav").append(b)});
 $("q").oninput=draw;
+Object.keys(topics).forEach(t=>$("topic").append(el("option",t)));$("topic").onchange=draw;
 fetch("news.json?"+Date.now()).then(r=>r.json()).then(j=>{data=j.items;$("stamp").textContent="Last updated: "+j.updated;draw()}).catch(draw);
 </script></body></html>

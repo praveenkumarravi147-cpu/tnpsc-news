@@ -1,4 +1,6 @@
-import json, urllib.request, xml.etree.ElementTree as ET
+import json, re, urllib.request, xml.etree.ElementTree as ET
+from html.parser import HTMLParser
+from urllib.parse import quote, unquote, urljoin
 from datetime import datetime, timezone, timedelta
 from email.utils import parsedate_to_datetime
 H = "https://www.thehindu.com/"
@@ -9,8 +11,70 @@ FEEDS = {
  "Economy": H+"business/Economy/feeder/default.rss",
  "Science": H+"sci-tech/science/feeder/default.rss",
  "Government (PIB)": "https://pib.gov.in/RssMain.aspx?ModId=6&Lang=1&Regid=3",
+ "Dinamani": "https://news.google.com/rss/search?q=site:dinamani.com+when:2d&hl=ta&gl=IN&ceid=IN:ta",
 }
 IST = timezone(timedelta(hours=5, minutes=30))
+
+TP = "https://www.tnpscthervupettagam.com/"
+
+def get(url):
+    req = urllib.request.Request(quote(url, safe=":/?&=%#"), headers={"User-Agent": "Mozilla/5.0"})
+    return urllib.request.urlopen(req, timeout=30).read().decode("utf-8", "ignore")
+
+class Links(HTMLParser):
+    def __init__(self, base):
+        super().__init__()
+        self.base, self.href, self.text, self.date, self.out = base, None, "", None, []
+    def handle_starttag(self, tag, attrs):
+        if tag == "a":
+            self.href, self.text = dict(attrs).get("href"), ""
+    def handle_data(self, data):
+        m = re.search(r"\d{1,2}, [A-Z][a-z]{2} \d{4}", data)
+        if m:
+            self.date = datetime.strptime(m.group(), "%d, %b %Y").strftime("%Y-%m-%d")
+        if self.href:
+            self.text += data
+    def handle_endtag(self, tag):
+        if tag == "a" and self.href:
+            link = urljoin(self.base, self.href.strip()).replace(".com//", ".com/")
+            self.out.append((link, " ".join(self.text.split()), self.date))
+            self.href = None
+
+def links(url):
+    p = Links(url)
+    p.feed(get(url))
+    return p.out
+
+def thervupettagam():
+    found, pages, today = {}, set(), datetime.now(IST).strftime("%Y-%m-%d")
+    def add(cat, link, title, date):
+        name = unquote(link.rstrip("/").split("/")[-1]).replace("-", " ")
+        found.setdefault(link, {"cat": cat, "title": title or name, "link": link, "date": date or today})
+    for page in ["", "currentaffairs", "downloads"]:
+        try:
+            for link, title, date in links(TP + page):
+                if link.lower().endswith(".pdf"):
+                    add("PDFs", link, title, date)
+                elif "downloads-detail/" in link:
+                    pages.add(link)
+                    if title:
+                        add("Current Affairs", link, title, date)
+                elif ("currentaffairs-detail/" in link or "articles-detail/" in link) and title:
+                    add("Current Affairs", link, title, date)
+            print("OK Thervupettagam", page or "home")
+        except Exception as e:
+            print("FAILED Thervupettagam", page, e)
+    for page in list(pages)[:30]:
+        try:
+            for link, title, _ in links(page):
+                if link.lower().endswith(".pdf"):
+                    name = page.rstrip("/").split("/")[-1].replace("-", " ")
+                    add("PDFs", link, name, None)
+        except Exception as e:
+            print("FAILED", page, e)
+    print("Thervupettagam links:", len(found))
+    return list(found.values())
+
 try:
     old = json.load(open("news.json", encoding="utf-8"))["items"]
 except Exception:
@@ -30,7 +94,12 @@ for cat, url in FEEDS.items():
         print("OK", cat)
     except Exception as e:
         print("FAILED", cat, e)
-items = {n["link"]: n for n in old + new}.values()
-items = sorted(items, key=lambda n: n["date"], reverse=True)[:1500]
+TPC = ("Current Affairs", "PDFs")
+items = {n["link"]: n for n in old + new}
+for n in thervupettagam():
+    items.setdefault(n["link"], n)  # keep the first date seen
+items = sorted(items.values(), key=lambda n: n["date"], reverse=True)
+items = [n for n in items if n["cat"] not in TPC][:1500] + [n for n in items if n["cat"] in TPC][:1000]
+items.sort(key=lambda n: n["date"], reverse=True)
 json.dump({"updated": datetime.now(IST).strftime("%d-%m-%Y %H:%M IST"), "items": items},
           open("news.json", "w", encoding="utf-8"), ensure_ascii=False)
