@@ -25,7 +25,7 @@ article button{background:none;border:1px solid var(--line);color:var(--muted);b
 <div id="list"></div>
 </main>
 <script>
-const tabs=["All","Current Affairs","PDFs","Dinamani","Tamil Nadu","India","World","Economy","Science","Government (PIB)","Saved","Dark mode"];
+const tabs=["All","TN Live","Current Affairs","PDFs","Dinamani","Tamil Nadu","India","World","Economy","Science","Government (PIB)","Saved","Dark mode"];
 let data=[],tab="All",saved=[];
 try{saved=JSON.parse(localStorage.getItem("saved"))||[];if(localStorage.getItem("dark"))document.body.className="dark"}catch(e){}
 const topics={"Polity":/constitution|parliament|assembly|court|bill\b|amendment|election|governor|நீதிமன்ற|சட்ட|தேர்தல்|ஆளுநர்/i,
@@ -54,5 +54,6 @@ tabs.forEach(t=>{const b=el("button",t);b.onclick=()=>{
   tab=t;draw()};$("nav").append(b)});
 $("q").oninput=draw;
 Object.keys(topics).forEach(t=>$("topic").append(el("option",t)));$("topic").onchange=draw;
-fetch("news.json?"+Date.now()).then(r=>r.json()).then(j=>{data=j.items;$("stamp").textContent="Last updated: "+j.updated;draw()}).catch(draw);
+const load=()=>fetch("news.json?"+Date.now()).then(r=>r.json()).then(j=>{data=j.items;$("stamp").textContent="Last updated: "+j.updated;draw()}).catch(draw);
+load();setInterval(load,120000);
 </script></body></html>

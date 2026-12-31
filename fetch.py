@@ -13,6 +13,9 @@ FEEDS = {
  "Government (PIB)": "https://pib.gov.in/RssMain.aspx?ModId=6&Lang=1&Regid=3",
  "Dinamani": "https://news.google.com/rss/search?q=site:dinamani.com+when:2d&hl=ta&gl=IN&ceid=IN:ta",
 }
+G = "https://news.google.com/rss/search?hl=ta&gl=IN&ceid=IN:ta&q="
+for q in ["site:dailythanthi.com", "site:dinamalar.com", "site:hindutamil.in", "தமிழ்நாடு"]:
+    FEEDS["TN Live|" + q] = G + quote(q + " when:1d")
 IST = timezone(timedelta(hours=5, minutes=30))
 
 TP = "https://www.tnpscthervupettagam.com/"
@@ -89,8 +92,8 @@ for cat, url in FEEDS.items():
                 date = parsedate_to_datetime(i.findtext("pubDate")).astimezone(IST)
             except Exception:
                 date = datetime.now(IST)
-            new.append({"cat": cat, "title": (i.findtext("title") or "").strip(),
-                        "link": (i.findtext("link") or "").strip(), "date": date.strftime("%Y-%m-%d")})
+            new.append({"cat": cat.split("|")[0], "title": (i.findtext("title") or "").strip(),
+                        "link": (i.findtext("link") or "").strip(), "date": date.strftime("%Y-%m-%d %H:%M")})
         print("OK", cat)
     except Exception as e:
         print("FAILED", cat, e)
