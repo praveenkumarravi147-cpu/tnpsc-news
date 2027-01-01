@@ -13,7 +13,9 @@ dialog{width:min(680px,96vw);max-height:90vh;border:0;border-radius:14px;padding
 .act{display:inline-block;margin:4px 6px 4px 0;padding:8px 12px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);font:inherit;text-decoration:none}
 .txt h4{margin:16px 0 6px;padding:5px 10px;border-radius:6px;background:#1d4ed8;color:#fff}
 .txt h4:nth-of-type(3n+2){background:#047857}.txt h4:nth-of-type(3n){background:#9333ea}
-.txt p{margin:6px 0}.txt mark{background:#fde68a;color:#111;border-radius:3px;padding:0 3px;font-weight:600}
+.txt p{margin:6px 0}.txt u{text-decoration-thickness:2px;text-underline-offset:4px;text-decoration-color:#f59e0b}
+.txt .P,.txt .L,.txt .D,.txt .K{font-weight:700;border-radius:3px;padding:0 4px;color:#111}
+.txt .P{background:#fbcfe8}.txt .L{background:#bbf7d0}.txt .D{background:#fde68a}.txt .K{background:#bae6fd}
 .note{display:block;margin-top:12px;color:var(--muted);font-size:13px}
 </style></head><body>
 <header><b>TNPSC News</b><nav id="nav"></nav></header>
@@ -40,9 +42,15 @@ function draw(){
 }
 const cache={};let ctl=null;
 function render(box,text){
-  box.replaceChildren(...text.split("\n").filter(l=>l.trim()).map(l=>{
-    const head=/^\s*#+\s*/.test(l),e=el(head?"h4":"p");
-    l.replace(/^\s*#+\s*/,"").replace(/^\s*[*-]\s+/,"• ").split("**").forEach((s,i)=>{if(s)e.append(i%2&&!head?el("mark",s):s)});
+  const legend=el("p");[["P","Person"],["L","Place"],["D","Date"],["K","Scheme / key term"]].forEach(([c,t])=>legend.append(el("span",t,c)," "));
+  box.replaceChildren(legend,...text.split("\n").filter(l=>l.trim()).map(l=>{
+    const head=/^\s*#+\s*/.test(l),e=el(head?"h4":"p");let u=false;
+    l.replace(/^\s*#+\s*/,"").replace(/^\s*[*-]\s+/,"• ").replace(/\*\*/g,"").split(/(\{[PLDK]\|[^{}]*\}|__)/).forEach(s=>{
+      if(s==="__"){u=!u;return}if(!s)return;
+      const m=s.match(/^\{([PLDK])\|(.*)\}$/),t=m?m[2]:s;
+      let node=head?t:m?el("span",t,m[1]):t;
+      if(u&&!head){const w=el("u");w.append(node);node=w}
+      e.append(node)});
     return e}));
 }
 async function call(model,search,prompt,box,signal){
@@ -75,7 +83,7 @@ async function ai(task,n,box){
 }
 function show(n){
   const v=$("view"),ta=/[\u0B80-\u0BFF]/.test(n.title),out=el("div","","txt"),has=saved.some(s=>s.link===n.link);
-  const task="You help a TNPSC Group I and II aspirant. Search for this news if you can. Reply in "+(ta?"Tamil":"simple English")+", in your own words, 500 to 700 words. Start each section heading with ## and write these sections: News overview; Details (who, what, when, where, why); Background and timeline (related laws or schemes with start date and who started them); TNPSC Mains key points (subject area, significance, challenges, way forward as bullets); Prelims static GK (5 one-line facts); Possible Mains question with a short answer outline; Keywords. Wrap the most important names, dates, numbers and terms in **double asterisks**. Do not invent event details that are not in the headline, summary or search results; say when something is not known.";
+  const task="You are writing exam notes for a TNPSC Group I and II aspirant. Search for this news if you can. Reply in "+(ta?"Tamil":"simple English")+", in your own words, 700 to 900 words, with no greeting or introduction. Start each section heading with ## : News overview; Details (who, what, when, where, why); Timeline of related events and schemes (one line each: date, event, who); TNPSC Mains analysis (subject area, significance, constitutional or legal link, achievements with data, challenges, criticism, way forward, conclusion); Prelims static GK (10 related one-line facts); Possible Mains question with a model answer outline; Keywords. Highlight ONLY with these tags: {P|person name} {L|place} {D|date} {K|scheme, Act, organisation or key term}. Never nest tags and never use ** for emphasis. Underline only the one most important sentence of each section by putting __ before and after it. Write every date as day month year like 23 Jul 2008. Give a day and month only when you are sure of them; otherwise give the month and year or the year alone, and never guess. Do not invent event details; say when something is not known. Mention later extensions or changes to a scheme.";
   v.replaceChildren(btn("✕ Close",()=>v.close()),el("small",[n.cat,n.src,n.date].filter(Boolean).join(" | ")),el("h3",n.title),out);
   if(!ta)v.append(btn("தமிழில்",()=>ai("Translate the headline and summary into Tamil. Give only the translation.",n,out)),btn("English analysis",()=>ai(task,n,out)),link("Google Translate","https://translate.google.com/?sl=en&tl=ta&op=translate&text="+encodeURIComponent(n.title+". "+(n.s||""))));
   v.append(btn(has?"Remove saved":"Save",()=>{saved=has?saved.filter(s=>s.link!==n.link):[n,...saved];store("saved",JSON.stringify(saved));v.close();draw()}),link("Source ↗",n.link));
