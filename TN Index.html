@@ -106,10 +106,10 @@ async function web(n,signal,deep){
   if(!k)return{list:[],why:""};
   const t=n.title.replace(/ - [^-]+$/,"").slice(0,300);
   const queries=deep?[t,t+" background history timeline Government Order",t+" scheme objectives data statistics challenges"]:[t];
-  const one=async q=>{const r=await fetch("https://api.tavily.com/search",{method:"POST",signal,headers:{"Content-Type":"application/json",Authorization:"Bearer "+k},body:JSON.stringify({query:q,search_depth:deep?"advanced":"basic",max_results:deep?6:5})});
+  const one=async q=>{const r=await fetch("https://api.tavily.com/search",{method:"POST",signal,headers:{"Content-Type":"application/json",Authorization:"Bearer "+k},body:JSON.stringify({query:q,search_depth:"advanced",max_results:deep?6:5})});
     if(!r.ok)throw new Error("error "+r.status);return(await r.json()).results};
   const done=await Promise.allSettled(queries.map(one));
-  const all=done.flatMap(d=>d.value||[]),bad=done.find(d=>d.reason);
+  const all=done.flatMap(d=>d.value||[]).filter(x=>!(x.score<0.45)),bad=done.find(d=>d.reason);
   const list=[...new Map(all.map(x=>[x.url,{title:x.title,url:x.url,text:(x.content||"").slice(0,deep?2500:1500)}])).values()].slice(0,14);
   return{list,why:bad?" Some web searches failed: "+bad.reason.message+".":""}
 }
@@ -156,7 +156,8 @@ function show(n){
   const save=btn("⬇ PDF",()=>pdf(n,out));save.classList.add("pdf");
   v.replaceChildren(btn("✕ Close",()=>v.close()),save,el("small",[n.cat,n.src,n.date].filter(Boolean).join(" | ")),el("h3",n.title),out);
   const extra=n.cat==="Photo"?" Add a ## Related news section listing other reports on this same subject found in the extracts, each with its date when shown. If the extracts have none, say no related report was found.":"";
-  const T=mk("Tamil")+extra,E=mk("simple English")+extra;
+  const must=" Make the first section ## All important points: list in your own words every amount, beneficiary group, eligibility rule, total cost, order number and date that the extracts give about THIS announcement, one point per line, leaving none out. Say who is covered exactly and do not widen it to all employees. Ignore extracts about other subjects or earlier years, except when comparing and labelled with the year. Give static GK only if directly connected to this subject. Never write numbers inside braces.";
+  const T=mk("Tamil")+extra+must,E=mk("simple English")+extra+must;
   const deeper=t=>"DEEP ANALYSIS. "+t+" Ignore any earlier word limit: write 2000 to 2800 words. Cover every section in depth with sub-headings: background and origin; full dated timeline; who, what, why and how; funding and implementing agencies; eligibility and benefits; data and statistics; related schemes of Tamil Nadu and the Union compared; constitutional, legal and committee references; significance, challenges, criticism and way forward, each with several explained points; 20 static GK facts; 10 MCQs with answers; 3 Mains questions with model answer outlines. Use only facts supported by the extracts or well established, and never pad or invent to reach the length.";
   v.append(btn("🔍 ஆழமான பகுப்பாய்வு",()=>{ai(deeper(T),n,out);v.scrollTop=0}),btn("🔍 Deep (English)",()=>{ai(deeper(E),n,out);v.scrollTop=0}));
   v.append(btn("தமிழில் முழு பகுப்பாய்வு",()=>{ai(T,n,out);v.scrollTop=0}),btn("English analysis",()=>{ai(E,n,out);v.scrollTop=0}));
