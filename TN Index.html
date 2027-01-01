@@ -87,12 +87,12 @@ function pdf(n,out){
   const p=$("print");p.replaceChildren(el("h2",n.title),el("p",[n.src||n.cat,n.date].join(" | ")),out.cloneNode(true));
   p.lastChild.className="txt";window.print();
 }
-async function call(model,search,prompt,box,signal){
+async function call(model,search,prompt,box,signal,tick){
   const body={contents:[{parts:[{text:prompt}]}]};if(search)body.tools=[{google_search:{}}];
   const r=await fetch("https://generativelanguage.googleapis.com/v1beta/models/"+model+":streamGenerateContent?alt=sse",{method:"POST",signal,headers:{"Content-Type":"application/json","x-goog-api-key":key},body:JSON.stringify(body)});
   if(!r.ok){const t=await r.text();let m=t;try{m=JSON.parse(t).error.message}catch(e){}throw new Error(r.status+": "+m)}
   const rd=r.body.getReader(),dec=new TextDecoder();let buf="",text="";
-  for(;;){const{done,value}=await rd.read();if(done)break;
+  for(;;){const{done,value}=await rd.read();if(done)break;if(tick)tick();
     buf+=dec.decode(value,{stream:true});const lines=buf.split("\n");buf=lines.pop();
     for(const l of lines){if(!l.startsWith("data:"))continue;
       for(const p of JSON.parse(l.slice(5)).candidates?.[0]?.content?.parts||[])text+=p.text||"";
@@ -100,29 +100,47 @@ async function call(model,search,prompt,box,signal){
   if(!text)throw new Error("Empty reply");
   return text;
 }
+async function refs(n,signal){
+  try{const names=await call("gemini-flash-lite-latest",false,"List up to 4 exact English Wikipedia article titles that give background and dates for this news. One title per line, nothing else.\n"+n.title,el("div"),signal);
+    const titles=names.split("\n").map(s=>s.replace(/^[-*•\d. ]+/,"").replace(/\*\*/g,"").trim()).filter(Boolean).slice(0,4);
+    const j=await(await fetch("https://en.wikipedia.org/w/api.php?action=query&format=json&origin=*&redirects=1&prop=extracts&exintro&explaintext&exlimit=max&titles="+encodeURIComponent(titles.join("|")),{signal})).json();
+    return Object.values(j.query.pages).filter(p=>p.extract).map(p=>({title:p.title,text:p.extract.slice(0,2500)}))}
+  catch(e){return[]}
+}
+function showNote(box,c){
+  box.append(el("small",c.note,"note"));
+  c.refs.forEach(r=>box.append(link(r.title+" ↗","https://en.wikipedia.org/wiki/"+encodeURIComponent(r.title.replace(/ /g,"_")))));
+}
 async function ai(task,n,box){
   if(!key){box.textContent="Open ⚙ Settings, save your AI key, then open this news again.";return}
-  const id=task+n.link;if(cache[id]){render(box,cache[id].t);box.append(el("small",cache[id].note,"note"));return}
+  const id=task+n.link;if(cache[id]){render(box,cache[id].t);showNote(box,cache[id]);return}
   if(ctl)ctl.abort();const c=ctl=new AbortController();
-  const prompt=task+"\nHeadline: "+n.title+"\nSummary: "+(n.s||"none")+"\nDate: "+n.date;
-  let err="";
-  for(const[model,search]of[["gemini-flash-lite-latest",true],["gemini-flash-latest",true],["gemini-flash-lite-latest",false],["gemini-flash-latest",false]]){
-    box.textContent="Analysing…";let timer=setTimeout(()=>c.abort("slow"),60000);
-    try{const t=await call(model,search,prompt,box,c.signal);
-      const note="⚠ AI-written"+(search?"":" without web search")+". Verify facts and dates.";cache[id]={t,note};render(box,t);box.append(el("small",note,"note"));return}
-    catch(e){if(c.signal.aborted){if(c.signal.reason==="slow")box.textContent="Too slow. Close and open the news again.";return}err=e.message}
-    finally{clearTimeout(timer)}
+  let timer;const tick=()=>{clearTimeout(timer);timer=setTimeout(()=>c.abort("slow"),45000)};
+  box.textContent="Collecting reference pages…";tick();
+  const ref=await refs(n,c.signal);
+  const prompt=task+"\nHeadline: "+n.title+"\nSummary: "+(n.s||"none")+"\nNews date: "+n.date+(ref.length?"\nReference extracts from Wikipedia (use them for dates and facts when relevant, ignore unrelated ones):\n"+ref.map(r=>r.title+": "+r.text).join("\n"):"");
+  let err="",why="";
+  for(const[model,search]of[["gemini-flash-latest",true],["gemini-flash-lite-latest",true],["gemini-flash-latest",false],["gemini-flash-lite-latest",false]]){
+    if(c.signal.aborted)break;
+    box.textContent="Analysing…";tick();
+    try{const t=await call(model,search,prompt,box,c.signal,tick);
+      const note="⚠ AI-written"+(search?" with Google search":ref.length?" using the Wikipedia pages below (no Google search: "+why+")":" without web search ("+why+")")+". Verify before the exam.";
+      cache[id]={t,note,refs:ref};render(box,t);showNote(box,cache[id]);clearTimeout(timer);return}
+    catch(e){err=e.message;if(search)why=err.slice(0,3)==="429"?"free limit reached":"error "+err.slice(0,3)}
   }
+  clearTimeout(timer);
+  if(c.signal.aborted){if(c.signal.reason==="slow")box.textContent="Too slow. Close and open the news again.";return}
   box.textContent="AI request failed. "+err;
 }
 function show(n){
   const v=$("view"),ta=/[\u0B80-\u0BFF]/.test(n.title),out=el("div","","txt"),has=saved.some(s=>s.link===n.link);
-  const task="You are writing exam notes for a TNPSC Group I and II aspirant. Search for this news if you can. Reply in "+(ta?"Tamil":"simple English")+", in your own words, with no greeting. First decide whether the news itself is useful for the exam. Political, election, Assembly, government and court news IS useful: give full details, explaining the news neutrally plus the directly related constitutional provisions, laws, election process and static GK (for a by-election: why seats fall vacant, the time limit, the Election Commission's role). Report party positions only as stated and take no side. Only cinema, celebrity gossip and greetings are not useful: for those reply only with ## Not important for TNPSC and two lines saying what happened. Otherwise write only about the exact subject of the news: never stretch it to loosely connected topics, schemes or Articles, and leave out any section that does not directly apply. Length 300 to 900 words, as the topic deserves. Use ## for main headings and ### for sub-headings, chosen from: News overview; Key facts; Background and timeline; Directly related schemes or laws; TNPSC Mains points; Prelims static GK (up to 10 facts directly on this subject); Practice questions; Keywords. Highlight only with {P|person} {L|place} {K|scheme, Act, organisation or key term}, never nested, no **. Write dates like 23 Jul 2008. Put __ around the key sentence of each main section. Never invent dates, data, events or announcements: say not confirmed.";
+  const mk=lang=>"You are writing exam notes for a TNPSC Group I and II aspirant. Search for this news if you can. Reply fully in "+lang+", including all headings, in your own words, with no greeting. First decide whether the news itself is useful for the exam. Political, election, Assembly, government and court news IS useful: give full details, explaining the news neutrally plus the directly related constitutional provisions, laws, election process and static GK (for a by-election: why seats fall vacant, the time limit, the Election Commission's role). Report party positions only as stated and take no side. Only cinema, celebrity gossip and greetings are not useful: for those reply only with ## Not important for TNPSC and two lines saying what happened. Otherwise write only about the exact subject of the news: never stretch it to loosely connected topics, schemes or Articles, and leave out any section that does not directly apply. Length 300 to 900 words, as the topic deserves. Use ## for main headings and ### for sub-headings, chosen from: News overview; Key facts; Background and timeline; Directly related schemes or laws; TNPSC Mains points; Prelims static GK (up to 10 facts directly on this subject); Practice questions; Keywords. Highlight only with {P|person} {L|place} {K|scheme, Act, organisation or key term}, never nested, no **. Write dates like 23 Jul 2008. Put __ around the key sentence of each main section. Never invent dates, data, events or announcements: give the year alone if that is all you know, and leave out what you do not know instead of writing not confirmed. Give the date (day month year when known) for every event, scheme, Act and convention you mention, and an answer for every practice question.";
   const save=btn("⬇ PDF",()=>pdf(n,out));save.classList.add("pdf");
   v.replaceChildren(btn("✕ Close",()=>v.close()),save,el("small",[n.cat,n.src,n.date].filter(Boolean).join(" | ")),el("h3",n.title),out);
-  if(!ta)v.append(btn("தமிழில்",()=>ai("Translate the headline and summary into Tamil. Give only the translation.",n,out)),btn("English analysis",()=>ai(task,n,out)),link("Google Translate","https://translate.google.com/?sl=en&tl=ta&op=translate&text="+encodeURIComponent(n.title+". "+(n.s||""))));
+  const T=mk("Tamil"),E=mk("simple English");
+  v.append(btn("தமிழில் முழு பகுப்பாய்வு",()=>{ai(T,n,out);v.scrollTop=0}),btn("English analysis",()=>{ai(E,n,out);v.scrollTop=0}));
   v.append(btn(has?"Remove saved":"Save",()=>{saved=has?saved.filter(s=>s.link!==n.link):[n,...saved];store("saved",JSON.stringify(saved));v.close();draw()}),link("Source ↗",n.link));
-  v.showModal();v.scrollTop=0;ai(task,n,out);
+  v.showModal();v.scrollTop=0;ai(ta?T:E,n,out);
 }
 tabs.forEach(t=>{const b=el("button",t);b.onclick=()=>{tab=t;picked="";draw();scrollTo(0,0)};$("nav").append(b)});
 $("q").oninput=draw;
