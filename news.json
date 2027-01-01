@@ -1,5 +1,5 @@
 {
-"updated": "02-01-2027 01:31 IST",
+"updated": "02-01-2027 01:36 IST",
 "items": [
 {
 "s": "",
@@ -163,6 +163,14 @@
 },
 {
 "s": "",
+"src": "DinaMani",
+"cat": "Dinamani",
+"title": "சாலை விபத்தில் இருவா் உயிரிழப்பு - DinaMani",
+"link": "https://news.google.com/rss/articles/CBMirAFBVV95cUxNNi0wdE1UdkFiLWlwSEN0M2dTVG1mSGlPbW0tZjR6cl92UHhXTnFmQjNWbHNjZzlOOGxJbVgyaFNjdVAtdjc2ZmZZOUhPLVNPZzJ5dlhwTUI0NUhBejQ4aXotZlZpbUtxUVpHaDFDenF2QmJUcV9PTEk0eFM4T0pXY1g2SHloY0xrSGNQZnZud3B6RjFIVDkxeFkzNXlXdk9zOHhMODVoZ1pHR25X0gG6AUFVX3lxTE9OUmRtNWF4eFd2dG45OERMVGJQS1Faalkwd3FKeXlkZUZuM19lcmw3RWNVZnpKUUo0d2RUZ0hqeXF1MlVpbkEtUEJ6TG1wNjFZTUVmdXZyV1o0cTVqSWdRdk8zUXZHSWhOWlJoZHVjMmV2VGNGWHItS0NTN2J6UVp5bEo0clhDa01DQUQwaVBOWWh2YUZUNFB1ZG83Sy1ORlU0U3JFcG9RVG9iaFR2empLOThNTFlvRmJ3QQ?oc=5",
+"date": "2027-01-02 00:44"
+},
+{
+"s": "",
 "src": "Makkal Kural",
 "cat": "TN Live",
 "title": "கிறிஸ்தவ சமூகங்களின் இடஒதுக்கீடு ரத்து: உச்ச நீதிமன்றத்தில் தமிழ்நாடு மேல்முறையீடு - Makkal Kural",
@@ -224,14 +232,6 @@
 "title": "New bus routes in Cyberabad promise services every 12 to 30 minutes",
 "link": "https://www.thehindu.com/news/cities/Hyderabad/new-bus-routes-in-cyberabad-promise-services-every-12-to-30-minutes/article71880397.ece",
 "date": "2027-01-02 00:27"
-},
-{
-"s": "",
-"src": "News On AIR",
-"cat": "India",
-"title": "India, Oman agree to expand scope of joint military exercise, Al Najah, incorporating lessons from recent global conflicts - News On AIR",
-"link": "https://news.google.com/rss/articles/CBMi3gFBVV95cUxPVm03ZXpTYUJzaWI4YzE4YkYyUDd0OTJXaHBHUkZRVm5TRk9IdmNNTHJucEx1alFBdUVMRHNxN0o0NG1FSjNhWTM4QVRpSmczMFZjYUpwbmMxZUdjX2FjQi1WbDFoQmF1ZFAtX0U5Z05Md2RSX1RNWFR5TVc3ODZEVDlxcEhfTW5zZ3B2X3pJdzRKOHBmOFNycUYyNTJHRHdGVzAtU1JfVjhJSDQ4UkZYUGxoTWp5UXZVRzhNYmJvcXBPV01sRnA3eUhSQTg0SFBybDRiM2M4bTlCMHhqSnc?oc=5",
-"date": "2027-01-02 00:26"
 },
 {
 "s": "Commissioner B. Sumathi calls for coordinated rescue and rehabilitation, warns establishments of prosecution for employing children illegally",
@@ -410,6 +410,14 @@
 "date": "2027-01-02 00:01"
 },
 {
+"s": "Officials said the new train would also improve connectivity for passengers travelling across several important cities and towns in West Bengal, Jharkhand, Bihar and Uttar Pradesh",
+"src": "thehindu.com",
+"cat": "India",
+"title": "24 Amrit Bharat train services will be introduced in next 12 months: Vaishnaw",
+"link": "https://www.thehindu.com/news/national/24-amrit-bharat-train-services-will-be-introduced-in-next-12-months-vaishnaw/article71881459.ece",
+"date": "2027-01-02 00:01"
+},
+{
 "s": "",
 "src": "The New Indian Express",
 "cat": "India",
@@ -480,6 +488,14 @@
 "title": "India and Kenya sign Extradition Treaty after Joint Commission Meeting - News On AIR",
 "link": "https://news.google.com/rss/articles/CBMinAFBVV95cUxObXRYbzgyaVFXUU55LVhObmROVml0LU43ZVgyVHZLMm5BdERmbmY3RU4wSXg1U3ZSaGNNTjRNM2NGajBCSkliTnQ0N2dGMEtIN2FLanFDUTlJc20weGJFeF9peW1Rc1FxNFFYUmt1MGJpY1RyX3EzMldUazFFZDI4TU9hYU1xejFKZnRCMFdEaWJrRzNsbzhTczhObXo?oc=5",
 "date": "2027-01-01 23:58"
+},
+{
+"s": "",
+"src": "DinaMani",
+"cat": "Dinamani",
+"title": "என்ஐஏ அறிக்கையில் ஹஃபீஸ் சயீது பெயா்: இந்தியா மீது பாகிஸ்தான் விமா்சனம் - DinaMani",
+"link": "https://news.google.com/rss/articles/CBMiogFBVV95cUxOZzZYNVZ3Smd0WWxaSDFwMFVRbWFUcDQ2ZmdyVWZjWXdVT1M4MDVXWUdtOWhDcV9xcTNkclFzRzJrU2J0ZkRzZlBDbG5YMndxSG1lbzZ3RjhZdFZ1WGZrWnZJOHVoVFNMLXhZSEgtalpLTzBNWnNUWXZiVDNtaWRYN1Y4Nzd3WGRVTDQxWjdCLTk5WVZ2OXVsNWNwMURCeVNraWfSAa8BQVVfeXFMUHFhc3FhalFFNUdaeTZ3bGtERVFkZE02LTFNVkd4ZkU3dFpST1Npb2JreldpRDZuN2gyNV9nNm55dGd2SDBMcjhjNXB0WHp6YUpxRDBxbkdfeWVSa2Jha0dZZlVqdFFCOXg0VTg2TjM0dEtjZFdObVhqRmJLazdfaHB2RTAtbmVaTDlWRnEwQThRelR5SnRQbzdRZmFiUkpONDVoQTNLQ0ltajVaaS1ySQ?oc=5",
+"date": "2027-01-01 23:55"
 },
 {
 "s": "\"After eight hours, my daughter was pulled out on the first day,\" he said. \"On the second day, we pulled out 21 people; one person came out alive among them, but he also died that very day. Then on the third day, we…",
@@ -1175,6 +1191,14 @@
 "cat": "TN Live",
 "title": "‘கருணையற்ற நீதி துன்புறுத்தலுக்கு சமம்’ - சென்னை ஐகோர்ட்டு - Daily Thanthi",
 "link": "https://news.google.com/rss/articles/CBMisgFBVV95cUxPQnEtaDVNY3pZZWZoT2ZNcWtPU3hmTi15Z1NaNW5jQ1Vnb2ZzR0E4MC05d2dwUW92bGxkZ0pzVWtKanl2VFR3eXFZUlNWTmRuS2F6TUUycVQtV3pGQXduUzRDSHEtN01HSF9TZWtRcFh0NmRqU2EyWkJGLVpXU1A4SjBPN1ozUmwxaEp2OGhpYjkyYXN3b1hIMEd0TlpYLTRibmhLb1ljLXVWQTNIU1NpOWZn0gG_AUFVX3lxTE1oQVY2dUZoa2x3ekJFQlVWVlpYd1Q3Q3R1YmNfbEtNZmhlZXdEWHhTQ3JRS29qVTNwdG5kRGVrWGRTcGd0MjZDa0pTNmF6X3EtYXdjakRBMEdKZ080czhjbUZtYUh3dVVnUGpYYTMweEd3aXNBOUpEZVhCRjRzSDZBeGFpZlR6cVF5c29HMXVEYXJMODBjY2NyMy05NGszQUUtU0tWOFpJd2MzMDVsT18xZ0V2eWpydHFiQkFBYmpB?oc=5",
+"date": "2027-01-01 22:27"
+},
+{
+"s": "",
+"src": "Government of Tamil Nadu",
+"cat": "Tamil Nadu",
+"title": "Arulmigu Pidari Temple, Thirukodikkaval - 612106, Thanjavur District [TM018747]., - Government of Tamil Nadu",
+"link": "https://news.google.com/rss/articles/CBMigAFBVV95cUxPNjFaLWxlODJoakZDU2pFYUtDNUZFaTMzNFZxWVNMczAyWS1RZ2Z1SFFhX0dEVk4xSl9Ic0E4SjFCelNWRTBBa2oxS2J0MC1Ob3k0dUFUN1kzN1I3eXhPLVBaUnM0N0dxcVllUjRoTVhpcUdxbEdNRUhGZzdMU2dqdw?oc=5",
 "date": "2027-01-01 22:27"
 },
 {
@@ -2032,6 +2056,14 @@
 "title": "Tamil Nadu Premier League 2026 Points Table - Cricbuzz",
 "link": "https://news.google.com/rss/articles/CBMikwFBVV95cUxNU0NHM0ZyNUk1OTMwQ0ZYamNVVWxDakhFNlk0R3NiZV9kbkNYWUNHOHFRaDdSazRCNjdtNlN4SUx2eEZ3UEpkTGVFaHk4U3dnNGFvU3pTeTZ0alZUbHRQNXJzd1owTkVtbWVfQ0FVM2dRTHN3d1lZVEpBOEFfSjB5UlNpcjJfckgzRGQ4bFVMaE9PRVk?oc=5",
 "date": "2027-01-01 21:20"
+},
+{
+"s": "",
+"src": "News On AIR",
+"cat": "India",
+"title": "India, Oman agree to expand scope of joint military exercise, Al Najah, incorporating lessons from recent global conflicts - News On AIR",
+"link": "https://news.google.com/rss/articles/CBMi3gFBVV95cUxPVm03ZXpTYUJzaWI4YzE4YkYyUDd0OTJXaHBHUkZRVm5TRk9IdmNNTHJucEx1alFBdUVMRHNxN0o0NG1FSjNhWTM4QVRpSmczMFZjYUpwbmMxZUdjX2FjQi1WbDFoQmF1ZFAtX0U5Z05Md2RSX1RNWFR5TVc3ODZEVDlxcEhfTW5zZ3B2X3pJdzRKOHBmOFNycUYyNTJHRHdGVzAtU1JfVjhJSDQ4UkZYUGxoTWp5UXZVRzhNYmJvcXBPV01sRnA3eUhSQTg0SFBybDRiM2M4bTlCMHhqSnc?oc=5",
+"date": "2027-01-01 21:19"
 },
 {
 "s": "",
@@ -3999,14 +4031,6 @@
 "cat": "Tamil Nadu",
 "title": "OTT Spot | நொடிக்கு நொடி சஸ்பென்ஸ்… மிரள வைக்கும் ட்விஸ்ட்… ஓடிடியில் மிஸ் பண்ணிடாதீங்க! - News18 Tamil",
 "link": "https://news.google.com/rss/articles/CBMi8wFBVV95cUxQXzB3UVZ1VDdRTUpVc29FOHFqTTlWaWp5Q25kTDlLenpDTThVZ3BCVE45NENubFNxVHU4clRVWkVQYW14Q3hwc2VKeUhmcmczTFRHNDE4M2tQRWY5eG1saV95bmhfcGw1eXNaSmhlYl9kYmcwTkVCeVlqdU1sWFRpZmNMR2YxN0RwNVU1YkllQlZvMGFpTzRaZzdTZVBXR2R4SkdObGtIUm5sUzI5dHpQajNkMmRaeUVGUlZwaVBDLWhrRUx1aXhVZ0ZuNnA2RFNqc3h1allYWFo2dGpPUnhfcnprbWZoX0tLLTlhQ0dwMnE0R1U?oc=5",
-"date": "2027-01-01 19:26"
-},
-{
-"s": "",
-"src": "DinaMani",
-"cat": "Dinamani",
-"title": "புத்தாண்டு தினத்தில் குனோ தேசிய பூங்காவில் 5 சிவிங்கிப்புலி குட்டிகள் பிறப்பு! - DinaMani",
-"link": "https://news.google.com/rss/articles/CBMipwFBVV95cUxOYy1YTEhoVldROTN1RTdmTnYxTzhlX3Vta1F4R0swNmlUNEZxY1NoeVplNzM4cFNpN2UyYTZmcXBERmljVjctZGZFQWlnQzJvM1JiRFF6SHVtQVlHRjRERE5obkNuU0V0MG1HUGVVTnFfOTQ5Ukg1UWpHZmpPOHYwbmVhRE1MZTFIdUZMajFaRFJpV3dybl9ibGFYQUxXYmpJWVVSZEdYTdIBtAFBVV95cUxQSHlHaEl4ekVnV3NnbU1ncFB4RWdydWY5bHIxcHUyQ2RxMWZzNW5maU8xRWc1RV8wZnhuM2s5WkZNbkNjOFBiUGdsdlZSVURXV19QaFhUTFBtaGJRM2R5alRzeTFkNVh2M0NzZ2JyUUMycVpMMldrb3hjZkFsYldPamJoS1JEcUx4WWo1c0RPdmFVZFphU2xEYWk0b0JnM3dGUDhQd2hVenJiemptTnUxVGNpOFI?oc=5",
 "date": "2027-01-01 19:26"
 },
 {
@@ -6627,14 +6651,6 @@
 },
 {
 "s": "",
-"src": "DW.com",
-"cat": "India",
-"title": "India's space start-ups struggle to lift off commercially despite sector boom and global ambitions - DW.com",
-"link": "https://news.google.com/rss/articles/CBMikwFBVV95cUxQQVBEMno4YjJTNDRzRk5ILXhRc3JDQXpaSnA5ekhQOWhYU3FNYTNLNUR0MWJQQ29MaXlBUFZHSGVDTG5HUU5rZks0ZDlSd2xFUFc4Y254am1oeFU3dzdyb1VhaDJYeGtLcS1kUUljbE9manRMaFJRLWkzeXNON3ZGeXJVcWpGaGV2NFMzS1ozb1pEWkHSAZMBQVVfeXFMTm5wbkdBRUZjYVE5aG9oUG1TdlZRNGk1a1k5cW1EZi1BNkpUUUZUWEJEcEFsQlA5UW1YS1ExSFRMdWYzbzZwOEdVazlhcGFWcnhubnVjR2l2TkwxWFR6UUI0NThGXzAxZDNVa3BDRjRVNkE1ZUxka0pDWDVEY3VqRTVUdk5mRGVSdlZlT0JOZERnZTdB?oc=5",
-"date": "2027-01-01 17:13"
-},
-{
-"s": "",
 "src": "indianexpress.com",
 "cat": "India",
 "title": "Delhi Police was told to install CCTVs in parks by Republic Day, 1% installed",
@@ -8643,14 +8659,6 @@
 },
 {
 "s": "",
-"src": "Mining.com",
-"cat": "India",
-"title": "Gold price dip spurs buying in India and China - Mining.com",
-"link": "https://news.google.com/rss/articles/CBMif0FVX3lxTE15SXhEWW5xSmVNOGlYY21EQU5PMnQ1bnNFYzlNZjMwamhqWU1PcWZXNzV3aXJuTzh2cF9jNFA2a3pZdzY1YS1RT3ZGTUxFVXI5X2ZKLS1FSVN3aHdveTVsMU1vNzdMLUtvRjRKSHRJdHgyUElBUDMwWVBnMnpTY3c?oc=5",
-"date": "2027-01-01 16:00"
-},
-{
-"s": "",
 "src": "Government of Tamil Nadu",
 "cat": "Tamil Nadu",
 "title": "Arulmigu Kasivisuwanathar Temple, Thalli - 635118, Krishnagiri District [TM007624]., - Government of Tamil Nadu",
@@ -10107,6 +10115,14 @@
 },
 {
 "s": "",
+"src": "Mining.com",
+"cat": "India",
+"title": "Gold price dip spurs buying in India and China - Mining.com",
+"link": "https://news.google.com/rss/articles/CBMif0FVX3lxTE15SXhEWW5xSmVNOGlYY21EQU5PMnQ1bnNFYzlNZjMwamhqWU1PcWZXNzV3aXJuTzh2cF9jNFA2a3pZdzY1YS1RT3ZGTUxFVXI5X2ZKLS1FSVN3aHdveTVsMU1vNzdMLUtvRjRKSHRJdHgyUElBUDMwWVBnMnpTY3c?oc=5",
+"date": "2027-01-01 14:55"
+},
+{
+"s": "",
 "src": "Maalai Malar",
 "cat": "TN Live",
 "title": "“சிங்கப்பெண் படையல்ல... Sincere Reels படை; சிறுமிகள் பாதுகாப்பில் கோட்டை விடும் கோமாளி அரசு” - உதயநிதி விமர்சனம் - Maalai Malar",
@@ -11304,6 +11320,14 @@
 "title": "LEAP INDIA LIMITED Share Price - Upstox",
 "link": "https://news.google.com/rss/articles/CBMiaEFVX3lxTFBXUzBDbHlYWm5Hb2h4dGVRaEpYME5Ib1RGVjB4XzV3bkhiYkpRbk9MQ1E2TktlaHNkNEpleWdTcEUySWp1bGc3cm5QMWw2elJvekhRUEgweG5mVVRzTHB0YWpFQ3dVcUpW?oc=5",
 "date": "2027-01-01 14:15"
+},
+{
+"s": "",
+"src": "DW.com",
+"cat": "India",
+"title": "India's space start-ups struggle to lift off commercially despite sector boom and global ambitions - DW.com",
+"link": "https://news.google.com/rss/articles/CBMikwFBVV95cUxQQVBEMno4YjJTNDRzRk5ILXhRc3JDQXpaSnA5ekhQOWhYU3FNYTNLNUR0MWJQQ29MaXlBUFZHSGVDTG5HUU5rZks0ZDlSd2xFUFc4Y254am1oeFU3dzdyb1VhaDJYeGtLcS1kUUljbE9manRMaFJRLWkzeXNON3ZGeXJVcWpGaGV2NFMzS1ozb1pEWkHSAZMBQVVfeXFMTm5wbkdBRUZjYVE5aG9oUG1TdlZRNGk1a1k5cW1EZi1BNkpUUUZUWEJEcEFsQlA5UW1YS1ExSFRMdWYzbzZwOEdVazlhcGFWcnhubnVjR2l2TkwxWFR6UUI0NThGXzAxZDNVa3BDRjRVNkE1ZUxka0pDWDVEY3VqRTVUdk5mRGVSdlZlT0JOZERnZTdB?oc=5",
+"date": "2027-01-01 14:14"
 },
 {
 "s": "",
@@ -14375,30 +14399,6 @@
 "cat": "India",
 "title": "Himanta Sarma's 'Aurangzeb' Jibe At Akhilesh Yadav, His Party Hits Back",
 "link": "https://www.ndtv.com/india-news/up-elections-2027-himanta-biswa-sarmas-aurangzeb-jibe-at-akhilesh-yadav-his-party-sp-hits-back-12537575#publisher=newsstand",
-"date": "2027-01-01 12:25"
-},
-{
-"s": "",
-"src": "News18 Tamil",
-"cat": "Tamil Nadu",
-"title": "ஜம்மு காஷ்மீரில் பனிச்சரிவில் கிராமமே புதையுண்ட அதிர்ச்சி சம்பவம்... 31 பேர் உடல்கள் மீட்பு! - News18 Tamil",
-"link": "https://news.google.com/rss/articles/CBMi8AFBVV95cUxNZnFNc0NwWmJQNzNLU2NFNy1zZ1BxRm9xN3F6SlNDOF9lWHFfR3VwT1Z2VUoyTzU2X3pBamZVenBhd2FtMHBRaVZTOUV6cUpsLWxDZUt1cGJyYkNuMU5wdldpMVVIRUxFTmJlLWhkWjlGUklIaGRDbnFNZ1JVNlZGVEhyRXJLYXpaX0tCVHJLa1h6VVNMYWUteWpoRU9TNXI0SVlrbnJDVmY5aWN1bldVY0RKWnJRNXZvdUJWTkxuVk5LWFBIVUVKb0VTYnIzbkV5MFVYOGI3dnlSckhjVUVEZ0YwelEwbVZtM2FDLVdrdVI?oc=5",
-"date": "2027-01-01 12:25"
-},
-{
-"s": "",
-"src": "pib.gov.in",
-"cat": "Government (PIB)",
-"title": "Government Notifies the Telecommunications (Television, Radio and Associated Services) Rules 2026 - pib.gov.in",
-"link": "https://news.google.com/rss/articles/CBMifEFVX3lxTE15Y3ktODIzbTdmTnpSWC1OQWV1YTVRVWk5RENjZDhOelNQdTRQdzJSanBWNGZrbFQwVWM0cHVEUHVSN1FWQWcwSE4zV0NhS19UZURTdWxpRm1yeGpzSXRmQzFRbTlvMzRKbUZYQVZwWk81X0Yxak5fMTFuTlk?oc=5",
-"date": "2027-01-01 12:25"
-},
-{
-"s": "",
-"src": "pib.gov.in",
-"cat": "Government (PIB)",
-"title": "Government Notifies the Telecommunications (Television, Radio and Associated Services) Rules 2026 - pib.gov.in",
-"link": "https://news.google.com/rss/articles/CBMifkFVX3lxTE5BMU9mMWpZZ2wxbUZsSm9UZWI4V2l0TGNJaUpzQ1JUa1JLTWxlYzdnYnZhNWFGcURhaDlIN2Y0eHlFNm1uUUVVRlpvSmM2QlYySzIzQ29oblhCRjB6WWt5NlJUeXY4cVptR2JJM0w0amdMMGdSYW9KQW0zaGhrUQ?oc=5",
 "date": "2027-01-01 12:25"
 },
 {
