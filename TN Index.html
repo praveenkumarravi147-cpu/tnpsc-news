@@ -21,9 +21,21 @@ dialog{width:min(680px,96vw);max-height:90vh;border:0;border-radius:14px;padding
 @media print{:root{--bg:#fff;--card:#fff;--ink:#000;--muted:#444;--line:#999}*{-webkit-print-color-adjust:exact;print-color-adjust:exact}body>*:not(#print){display:none!important}#print{display:block;padding:10px}}
 #updated{color:#fff}.day{margin:16px 0 4px;padding:6px 12px;background:#14233b;color:#d7b66d;border-radius:8px;font-size:15px}
 .note{display:block;margin-top:12px;color:var(--muted);font-size:13px}
+header{display:flex;flex-wrap:wrap;align-items:center;gap:8px;z-index:3;height:64px}header b{font-size:18px}#updated{width:100%;font-size:12px;margin-top:-8px}
+#dot{width:11px;height:11px;border-radius:50%;background:#22c55e;animation:blink 1s infinite}#dot.late{background:#f59e0b}#live{font-size:12px;color:#fff;flex:1}
+@keyframes blink{50%{opacity:.2}}#set{background:none;border:0;color:#fff;font-size:22px}
+.wrap{display:flex;align-items:flex-start}
+nav{flex:none;width:112px;flex-direction:column;position:sticky;top:64px;height:calc(100vh - 64px);overflow-y:auto;background:#1b2b40;gap:0}
+nav button{text-align:left;white-space:normal;border:0;border-left:4px solid transparent;padding:11px 8px}nav button.on{border-color:#d7b66d;background:#2a3f5f}
+main{flex:1;min-width:0;margin:0;padding:8px}
+#dates{display:flex;gap:6px;overflow-x:auto;padding:4px 0 8px}#dates button{white-space:nowrap;padding:7px 12px;border-radius:18px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:inherit;font-size:13px}#dates button.on{background:#d7b66d;color:#142238}
+@media(min-width:700px){nav{width:210px}}
+:root[data-theme=light]{--bg:#f3f5f9;--card:#fff;--ink:#132743;--muted:#64748b;--line:#e2e8f0;color-scheme:light}
+:root[data-theme=dark]{--bg:#0d1522;--card:#17243a;--ink:#e2e8f0;--muted:#9fb0c7;--line:#2b3b55;color-scheme:dark}
 </style></head><body>
-<header><b>TNPSC News</b><small id="updated"></small><nav id="nav"></nav></header>
-<main><input id="q" placeholder="Search news"><small id="status">Loading…</small><div id="list"></div><button class="act" id="key">Set AI key</button></main>
+<header><span id="dot"></span><b>TNPSC News</b><span id="live">Connecting…</span><button id="set" aria-label="Settings">⚙</button><small id="updated"></small></header>
+<div class="wrap"><nav id="nav"></nav>
+<main><div id="dates"></div><input id="q" placeholder="Search all dates"><small id="status">Loading…</small><div id="list"></div></main></div>
 <dialog id="view"></dialog><div id="print"></div>
 <script>
 const topics={"Polity":/constitution|parliament|assembly|court|bill\b|amendment|election|governor|நீதிமன்ற|சட்ட|தேர்தல்|ஆளுநர்/i,"Economy":/econom|budget|gdp|gst|rbi|bank|inflation|trade|பொருளாதார|பட்ஜெட்|வங்கி/i,"Schemes":/scheme|yojana|mission|thittam|திட்டம்|திட்டத்/i,"Science":/isro|space|science|satellite|\bAI\b|vaccine|விண்வெளி|அறிவியல்|இஸ்ரோ/i,"Environment":/climate|environment|forest|wildlife|species|pollution|monsoon|சுற்றுச்சூழல்|வனம்|பருவமழை/i,"Awards":/award|prize|medal|appoint|sworn|விருது|பதக்க|நியமன/i};
@@ -40,16 +52,16 @@ function btn(text,fn){const b=el("button",text,"act");b.onclick=fn;return b}
 function link(text,url){const a=el("a",text,"act");if(/^https?:/.test(url)){a.href=url;a.target="_blank";a.rel="noopener"}return a}
 const words=n=>[...new Set((n.title.replace(/ - [^-]+$/,"").match(/[\p{L}\p{M}\p{N}]+/gu)||[]).filter(w=>w.length>3&&!stop.has(w.toLowerCase())))];
 const match=n=>tab==="All News"||tab==="Saved"||(topics[tab]?topics[tab].test(n.title+" "+(n.s||"")):n.cat===tab||(tab==="Tamil Nadu"&&n.cat==="TN Live"));
+let picked="";
 function draw(){
   [...$("nav").children].forEach(b=>b.classList.toggle("on",b.textContent===tab));
-  const q=$("q").value.toLowerCase(),rows=(tab==="Saved"?saved:data).filter(n=>match(n)&&n.title.toLowerCase().includes(q));
-  $("status").textContent=tab+": "+rows.length+" items";
-  $("updated").textContent="Website last updated: "+updated;
-  let day="";const out=[];
-  [...rows].sort((x,y)=>y.date.localeCompare(x.date)).slice(0,300).forEach(n=>{
-    const d=n.date.slice(0,10);if(d!==day){day=d;out.push(el("h3",nice(d),"day"))}
-    const b=el("button","","row");b.append(el("span",n.title),el("small",[n.date.slice(11),n.src||n.cat].filter(Boolean).join(" | ")));b.onclick=()=>show(n);out.push(b)});
-  $("list").replaceChildren(...out);
+  const q=$("q").value.toLowerCase(),all=(tab==="Saved"?saved:data).filter(match);
+  const days=[...new Set(all.map(n=>n.date.slice(0,10)))].sort().reverse().slice(0,30);
+  const day=days.includes(picked)?picked:days[0];
+  $("dates").replaceChildren(...days.map(d=>{const b=el("button",nice(d),d===day?"on":"");b.onclick=()=>{picked=d;$("q").value="";draw()};return b}));
+  const rows=all.filter(n=>q?n.title.toLowerCase().includes(q):n.date.slice(0,10)===day).sort((x,y)=>y.date.localeCompare(x.date)).slice(0,300);
+  $("status").textContent=tab+": "+rows.length+" news"+(q?" found":day?" on "+nice(day):"");
+  $("list").replaceChildren(...rows.map(n=>{const b=el("button","","row");b.append(el("span",n.title),el("small",[q?n.date:n.date.slice(11),n.src||n.cat].filter(Boolean).join(" | ")));b.onclick=()=>show(n);return b}));
 }
 const cache={};let ctl=null;
 function render(box,text){
@@ -89,7 +101,7 @@ async function call(model,search,prompt,box,signal){
   return text;
 }
 async function ai(task,n,box){
-  if(!key){box.textContent="Tap “Set AI key” at the bottom of the news list, then open this news again.";return}
+  if(!key){box.textContent="Open ⚙ Settings, save your AI key, then open this news again.";return}
   const id=task+n.link;if(cache[id]){render(box,cache[id].t);box.append(el("small",cache[id].note,"note"));return}
   if(ctl)ctl.abort();const c=ctl=new AbortController();
   const prompt=task+"\nHeadline: "+n.title+"\nSummary: "+(n.s||"none")+"\nDate: "+n.date;
@@ -112,10 +124,30 @@ function show(n){
   v.append(btn(has?"Remove saved":"Save",()=>{saved=has?saved.filter(s=>s.link!==n.link):[n,...saved];store("saved",JSON.stringify(saved));v.close();draw()}),link("Source ↗",n.link));
   v.showModal();v.scrollTop=0;ai(task,n,out);
 }
-tabs.forEach(t=>{const b=el("button",t);b.onclick=()=>{tab=t;draw()};$("nav").append(b)});
+tabs.forEach(t=>{const b=el("button",t);b.onclick=()=>{tab=t;picked="";draw();scrollTo(0,0)};$("nav").append(b)});
 $("q").oninput=draw;
 $("view").onclose=()=>{if(ctl)ctl.abort()};
-$("key").onclick=()=>{const v=$("view"),i=el("input");i.type="password";i.placeholder="Paste Gemini API key";v.replaceChildren(el("p","The key stays in this browser only."),i,btn("Save",()=>{key=i.value.trim();store("aikey",key);v.close()}),btn("Close",()=>v.close()));v.showModal()};
-const load=()=>fetch("news.json?"+Date.now()).then(r=>r.json()).then(j=>{data=j.items.filter(n=>!skip.test(n.title+" "+(n.s||""))&&!/[\u0900-\u097F]/.test(n.title));updated=j.updated;draw()}).catch(()=>{$("status").textContent="Could not load news."});
-load();setInterval(load,120000);
+function look(){let t="",z="";try{t=localStorage.getItem("theme")||"";z=localStorage.getItem("size")||""}catch(e){}
+  document.documentElement.dataset.theme=t;document.body.style.fontSize=z||"16px"}
+$("set").onclick=()=>{const v=$("view"),i=el("input");i.type="password";i.placeholder=key?"Key saved ✓ (paste to replace)":"Paste Gemini API key";
+  const pick=(name,opts)=>{const p=el("p",name+": ");opts.forEach(([t,val,k])=>p.append(btn(t,()=>{store(k,val);look()})));return p};
+  v.replaceChildren(el("h3","Settings"),el("p","The AI key is saved only in this browser. People you share the link with do not get it."),i,
+    btn("Save key",()=>{if(!i.value.trim())return;key=i.value.trim();store("aikey",key);if(navigator.storage&&navigator.storage.persist)navigator.storage.persist();v.close()}),
+    btn("Remove key",()=>{key="";store("aikey","");v.close()}),
+    pick("Theme",[["Auto","","theme"],["Light","light","theme"],["Dark","dark","theme"]]),
+    pick("Text size",[["Small","14px","size"],["Normal","16px","size"],["Large","19px","size"]]),
+    btn("Refresh news now",()=>{load();v.close()}),
+    btn("Share website",()=>{const url=location.href;if(navigator.share)navigator.share({title:"TNPSC News",url});else navigator.clipboard.writeText(url)}),
+    btn("Close",()=>v.close()));v.showModal()};
+const RAW="https://raw.githubusercontent.com/praveenkumarravi147-cpu/tnpsc-news/main/news.json";
+const get=u=>fetch(u+"?t="+Date.now(),{cache:"no-store"}).then(r=>{if(!r.ok)throw 0;return r.json()});
+let first=true;
+function beat(){const m=updated.match(/(\d\d)-(\d\d)-(\d{4}) (\d\d):(\d\d)/);if(!m)return;
+  const age=Math.max(0,Math.round((Date.now()-Date.parse(m[3]+"-"+m[2]+"-"+m[1]+"T"+m[4]+":"+m[5]+":00+05:30"))/60000));
+  $("dot").classList.toggle("late",age>20);$("live").textContent=(age>20?"Update delayed":"Live")+" · "+(age<120?age+" min ago":Math.round(age/60)+" h ago")}
+const load=()=>{$("live").textContent="Fetching news…";return get(RAW).catch(()=>get("news.json")).then(j=>{
+  data=j.items.filter(n=>!skip.test(n.title+" "+(n.s||""))&&!/[\u0900-\u097F]/.test(n.title));
+  const changed=j.updated!==updated;updated=j.updated;$("updated").textContent="Website last updated: "+updated;beat();
+  if(changed||first){first=false;draw()}}).catch(()=>{$("dot").classList.add("late");$("live").textContent="Offline: could not load news"})};
+look();load();setInterval(load,60000);
 </script></body></html>
