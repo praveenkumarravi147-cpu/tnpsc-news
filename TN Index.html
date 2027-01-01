@@ -11,7 +11,10 @@ input{width:100%;padding:10px;border:1px solid var(--line);border-radius:8px;bac
 small{display:block;color:var(--muted)}
 dialog{width:min(680px,96vw);max-height:90vh;border:0;border-radius:14px;padding:16px;background:var(--card);color:var(--ink)}dialog::backdrop{background:#000a}
 .act{display:inline-block;margin:4px 6px 4px 0;padding:8px 12px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);font:inherit;text-decoration:none}
-.txt{white-space:pre-wrap}
+.txt h4{margin:16px 0 6px;padding:5px 10px;border-radius:6px;background:#1d4ed8;color:#fff}
+.txt h4:nth-of-type(3n+2){background:#047857}.txt h4:nth-of-type(3n){background:#9333ea}
+.txt p{margin:6px 0}.txt mark{background:#fde68a;color:#111;border-radius:3px;padding:0 3px;font-weight:600}
+.note{display:block;margin-top:12px;color:var(--muted);font-size:13px}
 </style></head><body>
 <header><b>TNPSC News</b><nav id="nav"></nav></header>
 <main><input id="q" placeholder="Search news"><small id="status">Loading…</small><div id="list"></div><button class="act" id="key">Set AI key</button></main>
@@ -36,6 +39,12 @@ function draw(){
   $("list").replaceChildren(...rows.slice(0,200).map(n=>{const b=el("button","","row");b.append(el("span",n.title),el("small",[n.date,n.src||n.cat].join(" | ")));b.onclick=()=>show(n);return b}));
 }
 const cache={};let ctl=null;
+function render(box,text){
+  box.replaceChildren(...text.split("\n").filter(l=>l.trim()).map(l=>{
+    const head=/^\s*#+\s*/.test(l),e=el(head?"h4":"p");
+    l.replace(/^\s*#+\s*/,"").replace(/^\s*[*-]\s+/,"• ").split("**").forEach((s,i)=>{if(s)e.append(i%2&&!head?el("mark",s):s)});
+    return e}));
+}
 async function call(model,search,prompt,box,signal){
   const body={contents:[{parts:[{text:prompt}]}]};if(search)body.tools=[{google_search:{}}];
   const r=await fetch("https://generativelanguage.googleapis.com/v1beta/models/"+model+":streamGenerateContent?alt=sse",{method:"POST",signal,headers:{"Content-Type":"application/json","x-goog-api-key":key},body:JSON.stringify(body)});
@@ -45,20 +54,20 @@ async function call(model,search,prompt,box,signal){
     buf+=dec.decode(value,{stream:true});const lines=buf.split("\n");buf=lines.pop();
     for(const l of lines){if(!l.startsWith("data:"))continue;
       for(const p of JSON.parse(l.slice(5)).candidates?.[0]?.content?.parts||[])text+=p.text||"";
-      box.textContent=text.replace(/\*\*|^#+ /gm,"")}}
+      render(box,text)}}
   if(!text)throw new Error("Empty reply");
-  return text.replace(/\*\*|^#+ /gm,"");
+  return text;
 }
 async function ai(task,n,box){
   if(!key){box.textContent="Tap “Set AI key” at the bottom of the news list, then open this news again.";return}
-  const id=task+n.link;if(cache[id]){box.textContent=cache[id];return}
+  const id=task+n.link;if(cache[id]){render(box,cache[id].t);box.append(el("small",cache[id].note,"note"));return}
   if(ctl)ctl.abort();const c=ctl=new AbortController();
   const prompt=task+"\nHeadline: "+n.title+"\nSummary: "+(n.s||"none")+"\nDate: "+n.date;
   let err="";
   for(const[model,search]of[["gemini-flash-lite-latest",true],["gemini-flash-lite-latest",false],["gemini-flash-latest",false]]){
     box.textContent="Analysing…";const timer=setTimeout(()=>c.abort("slow"),25000);
     try{const t=await call(model,search,prompt,box,c.signal);
-      box.textContent=cache[id]=t+"\n\n⚠ AI-written"+(search?"":" without web search")+". Verify facts and dates.";return}
+      const note="⚠ AI-written"+(search?"":" without web search")+". Verify facts and dates.";cache[id]={t,note};render(box,t);box.append(el("small",note,"note"));return}
     catch(e){if(c.signal.aborted){if(c.signal.reason==="slow")box.textContent="Too slow. Close and open the news again.";return}err=e.message}
     finally{clearTimeout(timer)}
   }
@@ -66,7 +75,7 @@ async function ai(task,n,box){
 }
 function show(n){
   const v=$("view"),ta=/[\u0B80-\u0BFF]/.test(n.title),out=el("div","","txt"),has=saved.some(s=>s.link===n.link);
-  const task="You help a TNPSC aspirant. Search for this news if you can. Reply in "+(ta?"Tamil":"simple English")+", in your own words, short paragraphs, under 300 words, plain text with these headings: News overview; Details (who, when, where, why); Related topic (explain the concept, law or scheme behind it, earlier schemes with start date and who started them); Static GK (3 one-line facts); Keywords. Use only facts you are sure of and do not invent.";
+  const task="You help a TNPSC Group I and II aspirant. Search for this news if you can. Reply in "+(ta?"Tamil":"simple English")+", in your own words, 500 to 700 words. Start each section heading with ## and write these sections: News overview; Details (who, what, when, where, why); Background and timeline (related laws or schemes with start date and who started them); TNPSC Mains key points (subject area, significance, challenges, way forward as bullets); Prelims static GK (5 one-line facts); Possible Mains question with a short answer outline; Keywords. Wrap the most important names, dates, numbers and terms in **double asterisks**. Do not invent event details that are not in the headline, summary or search results; say when something is not known.";
   v.replaceChildren(btn("✕ Close",()=>v.close()),el("small",[n.cat,n.src,n.date].filter(Boolean).join(" | ")),el("h3",n.title),out);
   if(!ta)v.append(btn("தமிழில்",()=>ai("Translate the headline and summary into Tamil. Give only the translation.",n,out)),btn("English analysis",()=>ai(task,n,out)),link("Google Translate","https://translate.google.com/?sl=en&tl=ta&op=translate&text="+encodeURIComponent(n.title+". "+(n.s||""))));
   v.append(btn(has?"Remove saved":"Save",()=>{saved=has?saved.filter(s=>s.link!==n.link):[n,...saved];store("saved",JSON.stringify(saved));v.close();draw()}),link("Source ↗",n.link));
