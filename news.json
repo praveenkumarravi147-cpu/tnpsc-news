@@ -1,5 +1,5 @@
 {
-"updated": "01-01-2027 23:41 IST",
+"updated": "01-01-2027 23:46 IST",
 "items": [
 {
 "s": "",
@@ -24,6 +24,14 @@
 "title": "History-sheeter murdered in Madurai",
 "link": "https://www.thehindu.com/news/national/tamil-nadu/history-sheeter-murdered-in-madurai/article71881449.ece",
 "date": "2027-01-01 23:28"
+},
+{
+"s": "",
+"src": "DinaMani",
+"cat": "Dinamani",
+"title": "புத்தாண்டு இரவில் சாலை விபத்துகள்: இரு இளைஞா்கள் உயிரிழப்பு - DinaMani",
+"link": "https://news.google.com/rss/articles/CBMiwAFBVV95cUxPd1FxdDVzTk9BenFuV1hVNnVtSG1vOUE0RmhCcEllNmdBTThweXFuTmpSTG9CRHlVZWtMT2NOaWVqcXlPWDBqeVk2c3hTX240Y29WTzZmZGw3V2F0NUdBNDdOeGJJQ05JTXk4MWI5UVAxMGJaeGh1YlVPdHdzNkV5bVBXbGxJQTJ0dlY5clZtQTFTM0pGQ0FRMGhLRkoxNXlrTjNHZnJ4SkxwT1N4TEVMSzhHWUlGTTNGMUZhcFN5NEg?oc=5",
+"date": "2027-01-01 23:27"
 },
 {
 "s": "",
@@ -6956,7 +6964,7 @@
 {
 "s": "",
 "src": "www.pib.gov.in",
-"cat": "Government (PIB)",
+"cat": "India",
 "title": "India’s Progress towards Poverty Reduction and Inclusive Growth - www.pib.gov.in",
 "link": "https://news.google.com/rss/articles/CBMieEFVX3lxTE1JMEVGMTlsWC01LVhJMTFKZVZSM1ZKQy1ZbDgzeFdfa21MSFVXbmY5Y2hlUGFST2JqeTlBLUQ3NzhwSFBWcEh4a2ZUbFBtcC1NYVczRGZNaHh0NjFhZThpUVVBT1pnR1RaR21YeGdiOUpfT2ItV2lNNA?oc=5",
 "date": "2027-01-01 16:24"
@@ -7876,7 +7884,7 @@
 {
 "s": "",
 "src": "Vikatan",
-"cat": "TN Live",
+"cat": "Tamil Nadu",
 "title": "தமிழ்நாடு அரசு ஊழியர்களுக்கு பொங்கல் போனஸ்... முதல்வர் விஜய் அறிவிப்பு; யார், யாருக்கு எவ்வளவு? - Vikatan",
 "link": "https://news.google.com/rss/articles/CBMixAFBVV95cUxPWlNuT0lWZllUVk85ZjFzam9jSV9UbmJPcVd1ekNLNndwOGZUSHA5SURHeDBvQ0h5QU9MZVpKaXlZZmNPSUNfYXZVcXgzUGNNakZmVVB1Tk9WekVEOGV3ZUUyM0duUnk5cUttaVFkUnBTaEc1R1VGNFhiRUNEOUpxUldHc0NMdENaN1ZTejRhZzUwZVp4M0tNZHN4aDFWaFpzb1hDZmRRSDF4VnN3NlpoTHQxaWlGb2V4TVVVWUZYSEt5a0I20gHSAUFVX3lxTFBMRkRSWlU0OW9fcnFyR2k5MGRUejhCeXdwT1cyNEtpY2tONmdGY3pRcVBGeXN5ZS03eXYtYXRLZV83YUN4T0JqMlBiSG9SeWpxVG85cUNMdzZvREZHQy1WZ1oyd3V6QmE4NFB4YXBhMjBackJNZnVsRWZwaERaM3k3OVB3TkRPOHhFaXlDSGgtemI2VVFXdXVZWThoVU0tWjZwbzhka2g2VUtXMWR1ai1EMlZHLU0xX24zRTgyb29QZXh2cndrWk9TVC1lUnNFSWZhUQ?oc=5",
 "date": "2027-01-01 15:40"
@@ -13179,6 +13187,14 @@
 },
 {
 "s": "",
+"src": "pib.gov.in",
+"cat": "Government (PIB)",
+"title": "Government Notifies the Telecommunications (Television, Radio and Associated Services) Rules 2026 - pib.gov.in",
+"link": "https://news.google.com/rss/articles/CBMihAFBVV95cUxNWXUzc0xiakxFZEFEekt2cERRVmgxQ0RWMTZBY0w4dDVQY1lWZXd2T3pHM282Z3NTQklfMExCbDRRWWpXQ2xYdi0tWV9zb1VmTUFZbzcydkFaMmJVRjZBWUVnWUdMQzlqSldDYVc0R1Yta3l3eE1scUY2NzFfSTc0b0JIbGs?oc=5",
+"date": "2027-01-01 12:25"
+},
+{
+"s": "",
 "src": "THE WEEK",
 "cat": "India",
 "title": "Hyundai opens 2027 with records in India, thanks to the Venue - THE WEEK",
@@ -14384,22 +14400,6 @@
 "title": "Arulmigu Sendrayaperumal Temple - Government of Tamil Nadu",
 "link": "https://news.google.com/rss/articles/CBMigAFBVV95cUxNd05oaVZjemc2eUo4dGF6ZkVlWHp1THhJdXk0NmZnRURXc0V4Rl9uaUE2N0hpcWloaGk5Ry1UNERLMWpNNFhKM2NWOVI1NXFwWXJoSVk4OW5oTEg1dndhWkJRQWRnV1M1dUdkSjBxZFFEUGJfUEhPNUZWYnhhNkM4OA?oc=5",
 "date": "2027-01-01 11:39"
-},
-{
-"s": "",
-"src": "Dinamalar",
-"cat": "TN Live",
-"title": "மதுரை சிறைக்கலவரம் எதிரொலி: 26 கைதிகள் வெவ்வேறு மாவட்ட சிறைகளுக்கு மாற்றம் - Dinamalar",
-"link": "https://news.google.com/rss/articles/CBMixwFBVV95cUxOZTZSTnNJeGJ4S0xtUmxPYnM4WmhZb3pET1JnbnhkZDdNc3RtUnlQN3luQ0ZiRnI3SHo2VFFYR2liREZyZ0JYZXIwWXRMT1lsXzZmcnNwc1BXMEEzVW9seUNtSDVUdmxyMnlIbWtHcGJCRkVoOTRQek1xbWFzVkxjcXRhR1VrdWZtZHNqY0tGN0Ffa09YdmFyWFZ4VFVnODFEbWQweEFwSFNhaWV2dnE3MmEyY0VJS3FOWHlHWUpqLUFzT1Z4VnlR?oc=5",
-"date": "2027-01-01 11:38"
-},
-{
-"s": "",
-"src": "Puthiyathalaimurai",
-"cat": "Tamil Nadu",
-"title": "நிறம் மாறும் சினிமா 24 | விஜய் : எம்.ஜி.ஆர் ஆகாத எம்.ஜி.ஆர்! - Puthiyathalaimurai",
-"link": "https://news.google.com/rss/articles/CBMinwFBVV95cUxOUWpMRnFxMHNZdzFENjJvOVc1REpMNXRsWXZSTlg5S0VkV0pBM09kR19ub2RpbG5XR0xNSkhVU2RWVHVPYlQ1YTY1VnRCUG9TR1hacUZVcF92UjVUa1lkYlRzVWpjMjlGNjBIbmlENDZNa0tpQjlTZTRvLTR3SU0zMmZBQW9qVkhldXdXNVZ2M0tpY1BTOTRRMjdVOUlpZ1nSAawBQVVfeXFMTnBFRW4yeGxkR1Uxa3JRVHNNMWN1TkJRYmlka2FzeG1nWkszV3JPRUpqeEE3ZlE5eUlNbHpCTWpPMVVlNXdmVTA1NkVWRjhtZm9PbXVYSjJKZVp2bHJjNDlGT0s3eUdKZTU2T2NOd3J1bGtmU2JiZHpQR3ZIYV9LVkNacmxwYXJkaGF4dzV0MXUxRGhUc1UwQ2xWSjF4TGZYRVVpVmxxbmRtZWJ1Qg?oc=5",
-"date": "2027-01-01 11:38"
 },
 {
 "cat": "Current Affairs",
