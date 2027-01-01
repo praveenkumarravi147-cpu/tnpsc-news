@@ -63,7 +63,7 @@ function draw(){
   $("status").textContent=tab+": "+rows.length+" news"+(q?" found":day?" on "+nice(day):"");
   $("list").replaceChildren(...rows.map(n=>{const b=el("button","","row");b.append(el("span",n.title),el("small",[q?n.date:n.date.slice(11),n.src||n.cat].filter(Boolean).join(" | ")));b.onclick=()=>show(n);return b}));
 }
-const cache={};let ctl=null;
+const cache={};let ctl=null,noSearch=false;
 function render(box,text){
   const legend=el("p");[["P","Person"],["L","Place"],["D","Date"],["K","Scheme / key term"]].forEach(([c,t])=>legend.append(el("span",t,c)," "));
   const M="(?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec|ஜனவரி|பிப்ரவரி|மார்ச்|ஏப்ரல்|மே|ஜூன்|ஜூலை|ஆகஸ்ட்|செப்டம்பர்|அக்டோபர்|நவம்பர்|டிசம்பர்)[a-z]*";
@@ -115,22 +115,26 @@ async function ai(task,n,box){
   if(!key){box.textContent="Open ⚙ Settings, save your AI key, then open this news again.";return}
   const id=task+n.link;if(cache[id]){render(box,cache[id].t);showNote(box,cache[id]);return}
   if(ctl)ctl.abort();const c=ctl=new AbortController();
-  let timer;const tick=()=>{clearTimeout(timer);timer=setTimeout(()=>c.abort("slow"),45000)};
-  box.textContent="Collecting reference pages…";tick();
-  const ref=await refs(n,c.signal);
-  const prompt=task+"\nHeadline: "+n.title+"\nSummary: "+(n.s||"none")+"\nNews date: "+n.date+(ref.length?"\nReference extracts from Wikipedia (use them for dates and facts when relevant, ignore unrelated ones):\n"+ref.map(r=>r.title+": "+r.text).join("\n"):"");
-  let err="",why="";
-  for(const[model,search]of[["gemini-2.5-flash-lite",true],["gemini-flash-latest",true],["gemini-flash-latest",false],["gemini-flash-lite-latest",false]]){
+  const start=Date.now();let stage="Collecting reference pages",live=true;
+  const clock=setInterval(()=>{if(c.signal.aborted){clearInterval(clock);return}if(live)box.textContent=stage+"… "+Math.round((Date.now()-start)/1000)+" s"},1000);
+  box.textContent=stage+"…";
+  const limit=ms=>{const a=new AbortController();const t=setTimeout(()=>a.abort(),ms);const stop=()=>a.abort();c.signal.addEventListener("abort",stop);
+    return{signal:a.signal,more:()=>{clearTimeout(t);clearTimeout(a.t);a.t=setTimeout(stop,20000)},end:()=>{clearTimeout(t);clearTimeout(a.t)}}};
+  const r=limit(8000),ref=await refs(n,r.signal);r.end();
+  const prompt=task+"\nHeadline: "+n.title+"\nSummary: "+(n.s||"none")+"\nNews date: "+n.date+(ref.length?"\nReference extracts from Wikipedia (use them for dates and facts when relevant, ignore unrelated ones):\n"+ref.map(x=>x.title+": "+x.text).join("\n"):"");
+  const plan=[["gemini-flash-lite-latest",false],["gemini-flash-latest",false]];
+  if(!noSearch)plan.unshift(["gemini-flash-lite-latest",true]);
+  let err="";
+  for(const[model,search]of plan){
     if(c.signal.aborted)break;
-    box.textContent="Analysing…";tick();
-    try{const t=await call(model,search,prompt,box,c.signal,tick);
-      const note="⚠ AI-written"+(search?" with Google search":ref.length?" using the Wikipedia pages below (no Google search: "+why+")":" without web search ("+why+")")+". Verify before the exam.";
-      cache[id]={t,note,refs:ref};render(box,t);showNote(box,cache[id]);clearTimeout(timer);return}
-    catch(e){err=e.message;if(search)why=err.slice(0,3)==="429"?"free limit reached":"error "+err.slice(0,3)}
+    stage="Analysing";live=true;const a=limit(20000);
+    try{const t=await call(model,search,prompt,box,a.signal,()=>{live=false;a.more()});
+      const note="⚠ AI-written"+(search?" with Google search":ref.length?" using the Wikipedia pages below, without Google search":" without web search")+". Verify before the exam.";
+      cache[id]={t,note,refs:ref};render(box,t);showNote(box,cache[id]);a.end();clearInterval(clock);return}
+    catch(e){a.end();if(search&&!c.signal.aborted)noSearch=true;err=a.signal.aborted?"No reply in time":e.message}
   }
-  clearTimeout(timer);
-  if(c.signal.aborted){if(c.signal.reason==="slow")box.textContent="Too slow. Close and open the news again.";return}
-  box.textContent="AI request failed. "+err;
+  clearInterval(clock);
+  if(!c.signal.aborted)box.textContent="AI request failed: "+err+". Tap the analysis button to try again.";
 }
 function show(n){
   const v=$("view"),ta=/[\u0B80-\u0BFF]/.test(n.title),out=el("div","","txt"),has=saved.some(s=>s.link===n.link);
