@@ -1,77 +1,67 @@
-<!DOCTYPE html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>TNPSC News Portal</title>
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>TNPSC News Portal</title>
 <style>
-:root{--bg:#f3f5f9;--card:#fff;--ink:#132743;--muted:#64748b;--line:#e2e8f0;--gold:#b98b2e;color-scheme:light}
-.dark{--bg:#0d1522;--card:#17243a;--ink:#e2e8f0;--muted:#9fb0c7;--line:#2b3b55;--gold:#d7b66d;color-scheme:dark}
+:root{--bg:#f3f5f9;--card:#fff;--ink:#132743;--muted:#64748b;--line:#e2e8f0;color-scheme:light}
+@media(prefers-color-scheme:dark){:root{--bg:#0d1522;--card:#17243a;--ink:#e2e8f0;--muted:#9fb0c7;--line:#2b3b55;color-scheme:dark}}
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 'Noto Sans Tamil',system-ui,sans-serif}
-nav{position:sticky;top:0;z-index:2;background:#14233b;display:flex;gap:6px;overflow-x:auto;padding:10px;align-items:center}
-nav h1{color:#d7b66d;font-size:18px;margin:0 10px 0 0;white-space:nowrap}
-nav button{white-space:nowrap;background:none;border:1px solid #33466a;color:#e4edf7;padding:6px 14px;border-radius:20px;font:inherit;font-size:14px}
-nav button.on{background:#d7b66d;border-color:#d7b66d;color:#142238}
-main{max-width:1100px;margin:auto;padding:16px}
-input,select{width:100%;padding:11px;margin-bottom:8px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink);font:inherit}
-#list{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:12px;margin-top:10px}
-article{background:var(--card);border:1px solid var(--line);border-top:3px solid var(--gold);border-radius:12px;padding:14px;cursor:pointer}
-article b{display:block}small{color:var(--muted);display:block}
-dialog{width:min(640px,94vw);border:0;border-radius:16px;padding:20px;background:var(--card);color:var(--ink)}
-dialog::backdrop{background:#000a}
-.chip{display:inline-block;border:1px solid var(--gold);border-radius:14px;padding:1px 10px;margin:3px;font-size:13px}
-.act{display:inline-block;margin:10px 8px 0 0;padding:9px 14px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font:inherit;text-decoration:none}
+header{position:sticky;top:0;background:#14233b;color:#d7b66d;padding:8px 12px}
+nav{display:flex;gap:6px;overflow-x:auto}nav button{white-space:nowrap;background:none;border:0;border-bottom:3px solid transparent;color:#e4edf7;padding:6px 8px;font:inherit;font-size:14px}nav button.on{border-color:#d7b66d;color:#d7b66d}
+main{max-width:860px;margin:auto;padding:12px}
+input{width:100%;padding:10px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--ink);font:inherit}
+.row{display:block;width:100%;text-align:left;background:var(--card);color:var(--ink);border:0;border-bottom:1px solid var(--line);padding:12px;font:inherit;cursor:pointer}
+small{display:block;color:var(--muted)}
+dialog{width:min(680px,96vw);max-height:90vh;border:0;border-radius:14px;padding:16px;background:var(--card);color:var(--ink)}dialog::backdrop{background:#000a}
+.act{display:inline-block;margin:4px 6px 4px 0;padding:8px 12px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);font:inherit;text-decoration:none}
+.txt{white-space:pre-wrap}
 </style></head><body>
-<nav id="nav"><h1>TNPSC News</h1></nav>
-<main>
-<p><b>கற்க கசடறக் கற்பவை கற்றபின் நிற்க அதற்குத் தக</b> <small>திருக்குறள் 391</small></p>
-<h2 id="title"></h2>
-<input id="q" placeholder="Search headlines">
-<select id="topic" aria-label="Exam topic"><option value="">All exam topics</option></select>
-<small id="stamp"></small>
-<div id="list"></div>
+<header><b>TNPSC News</b><nav id="nav"></nav></header>
+<main><input id="q" placeholder="Search news"><small id="status">Loading…</small><div id="list"></div><button class="act" id="key">Set AI key</button></main>
 <dialog id="view"></dialog>
-</main>
 <script>
-const tabs=["All","TN Live","Current Affairs","PDFs","Dinamani","Tamil Nadu","India","World","Economy","Science","Government (PIB)","Saved","Dark mode"];
-let data=[],tab="All",saved=[];
-try{saved=JSON.parse(localStorage.getItem("saved"))||[];if(localStorage.getItem("dark"))document.body.className="dark"}catch(e){}
-const topics={"Polity":/constitution|parliament|assembly|court|bill\b|amendment|election|governor|நீதிமன்ற|சட்ட|தேர்தல்|ஆளுநர்/i,
-"Economy":/econom|budget|gdp|gst|rbi|bank|inflation|trade|பொருளாதார|பட்ஜெட்|வங்கி/i,
-"Schemes":/scheme|yojana|mission|thittam|திட்டம்|திட்டத்/i,
-"Science":/isro|space|science|satellite|\bAI\b|vaccine|விண்வெளி|அறிவியல்|இஸ்ரோ/i,
-"Environment":/climate|environment|forest|wildlife|species|pollution|monsoon|சுற்றுச்சூழல்|வனம்|பருவமழை/i,
-"Awards and appointments":/award|prize|medal|appoint|sworn|விருது|பதக்க|நியமன/i};
+const topics={"Polity":/constitution|parliament|assembly|court|bill\b|amendment|election|governor|நீதிமன்ற|சட்ட|தேர்தல்|ஆளுநர்/i,"Economy":/econom|budget|gdp|gst|rbi|bank|inflation|trade|பொருளாதார|பட்ஜெட்|வங்கி/i,"Schemes":/scheme|yojana|mission|thittam|திட்டம்|திட்டத்/i,"Science":/isro|space|science|satellite|\bAI\b|vaccine|விண்வெளி|அறிவியல்|இஸ்ரோ/i,"Environment":/climate|environment|forest|wildlife|species|pollution|monsoon|சுற்றுச்சூழல்|வனம்|பருவமழை/i,"Awards":/award|prize|medal|appoint|sworn|விருது|பதக்க|நியமன/i};
+const tabs=["All News","Tamil Nadu","India","World",...Object.keys(topics),"Current Affairs","PDFs","Saved"];
+const stop=new Set("the and for with from that this after over says said will new its his her their have has are was were into about amid more than tamil nadu india news".split(" "));
+let data=[],tab=tabs[0],updated="",saved=[],key="";
+try{saved=JSON.parse(localStorage.getItem("saved"))||[];key=localStorage.getItem("aikey")||""}catch(e){}
 const $=id=>document.getElementById(id);
 function store(k,v){try{localStorage.setItem(k,v)}catch(e){}}
-function el(t,text){const e=document.createElement(t);if(text)e.textContent=text;return e}
-const stop=new Set("the a an and or of to in on for at by with from as is are was be has have after over says said will new its his her their it that this not but who how why what may can more than into out up about amid".split(" "));
-function keys(n){const t=n.title+" "+(n.s||"");
-  const tags=Object.keys(topics).filter(k=>topics[k].test(t));
-  const words=(n.title.replace(/ - [^-]+$/,"").match(/[\p{L}\p{M}\p{N}]+/gu)||[]).filter(w=>w.length>3&&!stop.has(w.toLowerCase()));
-  return [...new Set([...tags,...words])].slice(0,8)}
-function open_(n){const v=$("view"),has=saved.some(s=>s.link===n.link),k=el("p");
-  k.append(...keys(n).map(w=>{const c=el("span",w);c.className="chip";return c}));
-  const l=el("a","Read full news ↗"),b=el("button",has?"Remove from saved":"Save for revision"),x=el("button","Close");
-  l.className=b.className=x.className="act";
-  if(/^https?:/.test(n.link)){l.href=n.link;l.target="_blank";l.rel="noopener"}
-  b.onclick=()=>{saved=has?saved.filter(s=>s.link!==n.link):[n,...saved];store("saved",JSON.stringify(saved));v.close();draw()};
-  x.onclick=()=>v.close();
-  v.replaceChildren(el("small",[n.cat,n.src,n.date].filter(Boolean).join(" | ")),el("h3",n.title),el("p",n.s||"Open the source to read this story."),el("b","Keywords"),k,l,b,x);
-  v.showModal()}
+function el(t,text,cls){const e=document.createElement(t);if(text)e.textContent=text;if(cls)e.className=cls;return e}
+function btn(text,fn){const b=el("button",text,"act");b.onclick=fn;return b}
+function link(text,url){const a=el("a",text,"act");if(/^https?:/.test(url)){a.href=url;a.target="_blank";a.rel="noopener"}return a}
+const words=n=>[...new Set((n.title.replace(/ - [^-]+$/,"").match(/[\p{L}\p{M}\p{N}]+/gu)||[]).filter(w=>w.length>3&&!stop.has(w.toLowerCase())))];
+const match=n=>tab==="All News"||tab==="Saved"||(topics[tab]?topics[tab].test(n.title+" "+(n.s||"")):n.cat===tab||(tab==="Tamil Nadu"&&n.cat==="TN Live"));
 function draw(){
-  $("title").textContent=tab;
-  [...$("nav").querySelectorAll("button")].forEach(b=>b.classList.toggle("on",b.textContent===tab));
-  const q=$("q").value.toLowerCase();
-  const rows=(tab==="Saved"?saved:data.filter(n=>tab==="All"||n.cat===tab)).filter(n=>n.title.toLowerCase().includes(q)&&(!$("topic").value||topics[$("topic").value].test(n.title)));
-  $("list").replaceChildren(...rows.slice(0,150).map(n=>{
-    const a=el("article");a.tabIndex=0;
-    a.append(el("small",[n.cat,n.src].filter(Boolean).join(" | ")),el("b",n.title),el("small",n.date));
-    a.onclick=()=>open_(n);a.onkeydown=e=>{if(e.key==="Enter")open_(n)};return a}));
-  if(!rows.length)$("list").append(el("p",tab==="Saved"?"Save a headline to revise it here.":"Nothing here yet. Try another topic or run Update news."));
+  [...$("nav").children].forEach(b=>b.classList.toggle("on",b.textContent===tab));
+  const q=$("q").value.toLowerCase(),rows=(tab==="Saved"?saved:data).filter(n=>match(n)&&n.title.toLowerCase().includes(q));
+  $("status").textContent=tab+": "+rows.length+" items | Updated "+updated;
+  $("list").replaceChildren(...rows.slice(0,200).map(n=>{const b=el("button","","row");b.append(el("span",n.title),el("small",[n.date,n.src||n.cat].join(" | ")));b.onclick=()=>show(n);return b}));
 }
-tabs.forEach(t=>{const b=el("button",t);b.onclick=()=>{
-  if(t==="Dark mode"){store("dark",document.body.classList.toggle("dark")?"1":"");return}
-  tab=t;draw()};$("nav").append(b)});
+async function ai(task,n,box){
+  if(!key){box.textContent="Tap “Set AI key” at the bottom of the news list first.";return}
+  box.textContent="Working…";
+  try{const r=await fetch("https://generativelanguage.googleapis.com/v1beta/models/gemini-flash-latest:generateContent",{method:"POST",headers:{"Content-Type":"application/json","x-goog-api-key":key},body:JSON.stringify({contents:[{parts:[{text:task+"\nHeadline: "+n.title+"\nSummary: "+(n.s||"none")+"\nDate: "+n.date}]}]})});
+    const j=await r.json();if(!r.ok)throw new Error(j.error.message);
+    box.textContent=j.candidates[0].content.parts.map(p=>p.text||"").join("")+"\n\n⚠ AI-written. Verify facts and dates before the exam."}
+  catch(e){box.textContent="AI request failed: "+e.message}
+}
+async function wiki(term,lang,box){
+  try{const j=await(await fetch("https://"+lang+".wikipedia.org/w/api.php?action=query&format=json&origin=*&generator=search&gsrlimit=1&prop=extracts&exintro&explaintext&exsentences=3&gsrsearch="+encodeURIComponent(term))).json();
+    const p=Object.values(j.query.pages)[0];box.textContent=p.title+": "+p.extract}catch(e){box.textContent="No background found."}
+}
+function show(n){
+  const v=$("view"),w=words(n),ta=/[\u0B80-\u0BFF]/.test(n.title),out=el("p","","txt"),bg=el("p","Loading…");
+  const old=data.filter(m=>m.link!==n.link&&m.date<=n.date&&words(m).filter(x=>w.includes(x)).length>=2).slice(0,5);
+  const rel=el("div");old.forEach(m=>{const b=el("button",m.date+" – "+m.title,"row");b.onclick=()=>{v.close();show(m)};rel.append(b)});
+  if(!old.length)rel.append(el("small","No earlier related news stored yet."));
+  const has=saved.some(s=>s.link===n.link);
+  v.replaceChildren(btn("✕ Close",()=>v.close()),el("small",[n.cat,n.src,n.date].join(" | ")),el("h3",n.title),el("p",n.s||"No summary in this feed."),el("small","Keywords: "+w.slice(0,8).join(", ")),
+    btn("Full analysis",()=>ai("For a TNPSC aspirant, write in "+(ta?"Tamil":"simple English")+" short paragraphs: overview; details (who, what, when, where, why); previous related schemes or events with start dates and who started them; static GK lines. Use only facts you are sure of, say when unsure, and do not invent.",n,out)));
+  if(!ta)v.append(btn("தமிழில் (AI)",()=>ai("Translate the headline and summary into Tamil. Give only the translation.",n,out)),link("Google Translate","https://translate.google.com/?sl=en&tl=ta&op=translate&text="+encodeURIComponent(n.title+". "+(n.s||""))));
+  v.append(link("Read full news ↗",n.link),btn(has?"Remove saved":"Save",()=>{saved=has?saved.filter(s=>s.link!==n.link):[n,...saved];store("saved",JSON.stringify(saved));v.close();draw()}),out,el("h4","Background (Wikipedia, may not match exactly)"),bg,el("h4","Earlier related news"),rel);
+  v.showModal();wiki(w.slice(0,3).join(" "),ta?"ta":"en",bg);
+}
+tabs.forEach(t=>{const b=el("button",t);b.onclick=()=>{tab=t;draw()};$("nav").append(b)});
 $("q").oninput=draw;
-Object.keys(topics).forEach(t=>$("topic").append(el("option",t)));$("topic").onchange=draw;
-const load=()=>fetch("news.json?"+Date.now()).then(r=>r.json()).then(j=>{data=j.items;$("stamp").textContent="Last updated: "+j.updated;draw()}).catch(draw);
+$("key").onclick=()=>{const v=$("view"),i=el("input");i.type="password";i.placeholder="Paste Gemini API key";v.replaceChildren(el("p","The key stays in this browser only."),i,btn("Save",()=>{key=i.value.trim();store("aikey",key);v.close()}),btn("Close",()=>v.close()));v.showModal()};
+const load=()=>fetch("news.json?"+Date.now()).then(r=>r.json()).then(j=>{data=j.items.filter(n=>!/[\u0900-\u097F]/.test(n.title));updated=j.updated;draw()}).catch(()=>{$("status").textContent="Could not load news."});
 load();setInterval(load,120000);
 </script></body></html>

@@ -11,7 +11,7 @@ FEEDS = {
  "World": H+"news/international/feeder/default.rss",
  "Economy": H+"business/Economy/feeder/default.rss",
  "Science": H+"sci-tech/science/feeder/default.rss",
- "Government (PIB)": "https://pib.gov.in/RssMain.aspx?ModId=6&Lang=1&Regid=3",
+ "Government (PIB)": "https://news.google.com/rss/search?hl=en-IN&gl=IN&ceid=IN:en&q=site:pib.gov.in+when:2d",
  "Dinamani": "https://news.google.com/rss/search?q=site:dinamani.com+when:2d&hl=ta&gl=IN&ceid=IN:ta",
 }
 G = "https://news.google.com/rss/search?hl=ta&gl=IN&ceid=IN:ta&q="
@@ -113,6 +113,7 @@ TPC = ("Current Affairs", "PDFs")
 items = {n["link"]: n for n in old + new}
 for n in thervupettagam():
     items.setdefault(n["link"], n)  # keep the first date seen
+items = {k: n for k, n in items.items() if not re.search(r"[\u0900-\u097F]", n["title"])}  # no Hindi
 items = sorted(items.values(), key=lambda n: n["date"], reverse=True)
 items = [n for n in items if n["cat"] not in TPC][:1200] + [n for n in items if n["cat"] in TPC][:1000]
 items.sort(key=lambda n: n["date"], reverse=True)
