@@ -22,6 +22,8 @@ FEEDS["India|ndtv"] = "https://feeds.feedburner.com/ndtvnews-india-news"
 E = "https://news.google.com/rss/search?hl=en-IN&gl=IN&ceid=IN:en&q="
 FEEDS["India|all"] = E + "India+when:1d"
 FEEDS["Tamil Nadu|all"] = E + "Tamil+Nadu+when:1d"
+for s in ["dtnext.in", "newindianexpress.com", "vikatan.com", "maalaimalar.com", "tamil.news18.com", "puthiyathalaimurai.com", "ddnews.gov.in", "tn.gov.in"]:
+    FEEDS["Tamil Nadu|" + s] = E + quote("site:" + s + " Tamil Nadu when:1d") if s in ("dtnext.in", "newindianexpress.com", "ddnews.gov.in", "tn.gov.in") else G + quote("site:" + s + " when:1d")
 IST = timezone(timedelta(hours=5, minutes=30))
 
 TP = "https://www.tnpscthervupettagam.com/"
@@ -115,7 +117,7 @@ for n in thervupettagam():
     items.setdefault(n["link"], n)  # keep the first date seen
 items = {k: n for k, n in items.items() if not re.search(r"[\u0900-\u097F]", n["title"])}  # no Hindi
 items = sorted(items.values(), key=lambda n: n["date"], reverse=True)
-items = [n for n in items if n["cat"] not in TPC][:1200] + [n for n in items if n["cat"] in TPC][:1000]
+items = [n for n in items if n["cat"] not in TPC][:1800] + [n for n in items if n["cat"] in TPC][:1000]
 items.sort(key=lambda n: n["date"], reverse=True)
 json.dump({"updated": datetime.now(IST).strftime("%d-%m-%Y %H:%M IST"), "items": items},
           open("news.json", "w", encoding="utf-8"), ensure_ascii=False, indent=0)
