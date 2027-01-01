@@ -16,11 +16,14 @@ dialog{width:min(680px,96vw);max-height:90vh;border:0;border-radius:14px;padding
 .txt p{margin:6px 0}.txt u{text-decoration-thickness:2px;text-underline-offset:4px;text-decoration-color:#f59e0b}
 .txt .P,.txt .L,.txt .D,.txt .K{font-weight:700;border-radius:3px;padding:0 4px;color:#111}
 .txt .P{background:#fbcfe8}.txt .L{background:#bbf7d0}.txt .D{background:#fde68a}.txt .K{background:#bae6fd}
+.txt h5{margin:12px 0 4px;padding:2px 8px;border-left:5px solid #f59e0b;color:#f59e0b;font-size:16px}.txt .sub{color:#60a5fa;margin-right:4px}
+.pdf{float:right}#print{display:none}
+@media print{:root{--bg:#fff;--card:#fff;--ink:#000;--muted:#444;--line:#999}*{-webkit-print-color-adjust:exact;print-color-adjust:exact}body>*:not(#print){display:none!important}#print{display:block;padding:10px}}
 .note{display:block;margin-top:12px;color:var(--muted);font-size:13px}
 </style></head><body>
 <header><b>TNPSC News</b><nav id="nav"></nav></header>
 <main><input id="q" placeholder="Search news"><small id="status">Loading…</small><div id="list"></div><button class="act" id="key">Set AI key</button></main>
-<dialog id="view"></dialog>
+<dialog id="view"></dialog><div id="print"></div>
 <script>
 const topics={"Polity":/constitution|parliament|assembly|court|bill\b|amendment|election|governor|நீதிமன்ற|சட்ட|தேர்தல்|ஆளுநர்/i,"Economy":/econom|budget|gdp|gst|rbi|bank|inflation|trade|பொருளாதார|பட்ஜெட்|வங்கி/i,"Schemes":/scheme|yojana|mission|thittam|திட்டம்|திட்டத்/i,"Science":/isro|space|science|satellite|\bAI\b|vaccine|விண்வெளி|அறிவியல்|இஸ்ரோ/i,"Environment":/climate|environment|forest|wildlife|species|pollution|monsoon|சுற்றுச்சூழல்|வனம்|பருவமழை/i,"Awards":/award|prize|medal|appoint|sworn|விருது|பதக்க|நியமன/i};
 const tabs=["All News","Tamil Nadu","India","World",...Object.keys(topics),"Current Affairs","PDFs","Saved"];
@@ -43,15 +46,26 @@ function draw(){
 const cache={};let ctl=null;
 function render(box,text){
   const legend=el("p");[["P","Person"],["L","Place"],["D","Date"],["K","Scheme / key term"]].forEach(([c,t])=>legend.append(el("span",t,c)," "));
+  const M="(?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec|ஜனவரி|பிப்ரவரி|மார்ச்|ஏப்ரல்|மே|ஜூன்|ஜூலை|ஆகஸ்ட்|செப்டம்பர்|அக்டோபர்|நவம்பர்|டிசம்பர்)[a-z]*";
+  const date=new RegExp("(\\d{1,2} "+M+",? \\d{4}|"+M+" \\d{4}|\\b(?:1[6-9]|20)\\d\\d\\b)");
+  const plain=(t,to)=>t.split(date).forEach((x,i)=>{if(x)to.append(i%2?el("span",x,"D"):x)});
   box.replaceChildren(legend,...text.split("\n").filter(l=>l.trim()).map(l=>{
-    const head=/^\s*#+\s*/.test(l),e=el(head?"h4":"p");let u=false;
-    l.replace(/^\s*#+\s*/,"").replace(/^\s*[*-]\s+/,"• ").replace(/\*\*/g,"").split(/(\{[PLDK]\|[^{}]*\}|__)/).forEach(s=>{
+    const lv=(l.match(/^\s*(#+)/)||["",""])[1].length;
+    const e=el(lv?(lv>2?"h5":"h4"):"p");let u=false;
+    l=l.replace(/^\s*#+\s*:?\s*/,"").replace(/^\s*[*-]\s+/,"• ").replace(/\*\*/g,"").replace(/\{(?:D\|)?([^{}|]*\d{4})\}/g,"$1");
+    if(lv){e.textContent=l.replace(/\{[PLDK]\||\}|__/g,"");return e}
+    const lab=l.match(/^((?:• |\d+\. )?[^:{}_\d][^:{}_]{1,45}:)(.*)$/);
+    if(lab){e.append(el("b",lab[1],"sub"));l=lab[2]}
+    l.split(/(\{[PLK]\|[^{}]*\}|__)/).forEach(s=>{
       if(s==="__"){u=!u;return}if(!s)return;
-      const m=s.match(/^\{([PLDK])\|(.*)\}$/),t=m?m[2]:s;
-      let node=head?t:m?el("span",t,m[1]):t;
-      if(u&&!head){const w=el("u");w.append(node);node=w}
-      e.append(node)});
+      const m=s.match(/^\{([PLK])\|(.*)\}$/),to=u?el("u"):e;
+      if(m)to.append(el("span",m[2],m[1]));else plain(s,to);
+      if(u)e.append(to)});
     return e}));
+}
+function pdf(n,out){
+  const p=$("print");p.replaceChildren(el("h2",n.title),el("p",[n.src||n.cat,n.date].join(" | ")),out.cloneNode(true));
+  p.lastChild.className="txt";window.print();
 }
 async function call(model,search,prompt,box,signal){
   const body={contents:[{parts:[{text:prompt}]}]};if(search)body.tools=[{google_search:{}}];
@@ -72,8 +86,8 @@ async function ai(task,n,box){
   if(ctl)ctl.abort();const c=ctl=new AbortController();
   const prompt=task+"\nHeadline: "+n.title+"\nSummary: "+(n.s||"none")+"\nDate: "+n.date;
   let err="";
-  for(const[model,search]of[["gemini-flash-lite-latest",true],["gemini-flash-lite-latest",false],["gemini-flash-latest",false]]){
-    box.textContent="Analysing…";const timer=setTimeout(()=>c.abort("slow"),25000);
+  for(const[model,search]of[["gemini-flash-lite-latest",true],["gemini-flash-latest",true],["gemini-flash-lite-latest",false],["gemini-flash-latest",false]]){
+    box.textContent="Analysing…";let timer=setTimeout(()=>c.abort("slow"),60000);
     try{const t=await call(model,search,prompt,box,c.signal);
       const note="⚠ AI-written"+(search?"":" without web search")+". Verify facts and dates.";cache[id]={t,note};render(box,t);box.append(el("small",note,"note"));return}
     catch(e){if(c.signal.aborted){if(c.signal.reason==="slow")box.textContent="Too slow. Close and open the news again.";return}err=e.message}
@@ -83,8 +97,9 @@ async function ai(task,n,box){
 }
 function show(n){
   const v=$("view"),ta=/[\u0B80-\u0BFF]/.test(n.title),out=el("div","","txt"),has=saved.some(s=>s.link===n.link);
-  const task="You are writing exam notes for a TNPSC Group I and II aspirant. Search for this news if you can. Reply in "+(ta?"Tamil":"simple English")+", in your own words, 700 to 900 words, with no greeting or introduction. Start each section heading with ## : News overview; Details (who, what, when, where, why); Timeline of related events and schemes (one line each: date, event, who); TNPSC Mains analysis (subject area, significance, constitutional or legal link, achievements with data, challenges, criticism, way forward, conclusion); Prelims static GK (10 related one-line facts); Possible Mains question with a model answer outline; Keywords. Highlight ONLY with these tags: {P|person name} {L|place} {D|date} {K|scheme, Act, organisation or key term}. Never nest tags and never use ** for emphasis. Underline only the one most important sentence of each section by putting __ before and after it. Write every date as day month year like 23 Jul 2008. Give a day and month only when you are sure of them; otherwise give the month and year or the year alone, and never guess. Do not invent event details; say when something is not known. Mention later extensions or changes to a scheme.";
-  v.replaceChildren(btn("✕ Close",()=>v.close()),el("small",[n.cat,n.src,n.date].filter(Boolean).join(" | ")),el("h3",n.title),out);
+  const task="You are writing detailed exam notes for a TNPSC Group I and II aspirant. Search for this news if you can. Reply in "+(ta?"Tamil":"simple English")+", in your own words, 1200 to 1600 words, with no greeting. Start main headings with ## and sub-headings with ### . Main headings: News overview; Details; History and timeline of the related scheme or issue; Subject-wise analysis (a ### sub-heading for each that truly applies: Polity, History, Geography, Economy, Science and Technology, Environment, Social issues, Tamil Nadu); Related schemes (each with start date, who started it, aim); TNPSC Mains analysis (### Significance, ### Constitutional and legal link, ### Achievements and data, ### Challenges, ### Criticism, ### Way forward, ### Conclusion); Static GK (20 one-line facts); Practice questions (5 MCQs with answers and 2 Mains questions, labelled as practice, not previous-year questions); Keywords. Quote a previous-year TNPSC question only if search results show its exam and year. Highlight only with {P|person} {L|place} {K|scheme, Act, organisation or key term}, never nested, no **. Write dates like 23 Jul 2008 without braces. Put __ around the one key sentence of each main section. Never invent dates, data, events or announcements: give only the year, or say not confirmed.";
+  const save=btn("⬇ PDF",()=>pdf(n,out));save.classList.add("pdf");
+  v.replaceChildren(btn("✕ Close",()=>v.close()),save,el("small",[n.cat,n.src,n.date].filter(Boolean).join(" | ")),el("h3",n.title),out);
   if(!ta)v.append(btn("தமிழில்",()=>ai("Translate the headline and summary into Tamil. Give only the translation.",n,out)),btn("English analysis",()=>ai(task,n,out)),link("Google Translate","https://translate.google.com/?sl=en&tl=ta&op=translate&text="+encodeURIComponent(n.title+". "+(n.s||""))));
   v.append(btn(has?"Remove saved":"Save",()=>{saved=has?saved.filter(s=>s.link!==n.link):[n,...saved];store("saved",JSON.stringify(saved));v.close();draw()}),link("Source ↗",n.link));
   v.showModal();v.scrollTop=0;ai(task,n,out);
