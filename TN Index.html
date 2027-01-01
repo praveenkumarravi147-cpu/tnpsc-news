@@ -35,32 +35,46 @@ function draw(){
   $("status").textContent=tab+": "+rows.length+" items | Updated "+updated;
   $("list").replaceChildren(...rows.slice(0,200).map(n=>{const b=el("button","","row");b.append(el("span",n.title),el("small",[n.date,n.src||n.cat].join(" | ")));b.onclick=()=>show(n);return b}));
 }
-async function ai(task,n,box){
-  if(!key){box.textContent="Tap “Set AI key” at the bottom of the news list first.";return}
-  box.textContent="Working…";
-  try{const r=await fetch("https://generativelanguage.googleapis.com/v1beta/models/gemini-flash-latest:generateContent",{method:"POST",headers:{"Content-Type":"application/json","x-goog-api-key":key},body:JSON.stringify({contents:[{parts:[{text:task+"\nHeadline: "+n.title+"\nSummary: "+(n.s||"none")+"\nDate: "+n.date}]}]})});
-    const j=await r.json();if(!r.ok)throw new Error(j.error.message);
-    box.textContent=j.candidates[0].content.parts.map(p=>p.text||"").join("")+"\n\n⚠ AI-written. Verify facts and dates before the exam."}
-  catch(e){box.textContent="AI request failed: "+e.message}
+const cache={};let ctl=null;
+async function call(model,search,prompt,box,signal){
+  const body={contents:[{parts:[{text:prompt}]}]};if(search)body.tools=[{google_search:{}}];
+  const r=await fetch("https://generativelanguage.googleapis.com/v1beta/models/"+model+":streamGenerateContent?alt=sse",{method:"POST",signal,headers:{"Content-Type":"application/json","x-goog-api-key":key},body:JSON.stringify(body)});
+  if(!r.ok){const t=await r.text();let m=t;try{m=JSON.parse(t).error.message}catch(e){}throw new Error(r.status+": "+m)}
+  const rd=r.body.getReader(),dec=new TextDecoder();let buf="",text="";
+  for(;;){const{done,value}=await rd.read();if(done)break;
+    buf+=dec.decode(value,{stream:true});const lines=buf.split("\n");buf=lines.pop();
+    for(const l of lines){if(!l.startsWith("data:"))continue;
+      for(const p of JSON.parse(l.slice(5)).candidates?.[0]?.content?.parts||[])text+=p.text||"";
+      box.textContent=text.replace(/\*\*|^#+ /gm,"")}}
+  if(!text)throw new Error("Empty reply");
+  return text.replace(/\*\*|^#+ /gm,"");
 }
-async function wiki(term,lang,box){
-  try{const j=await(await fetch("https://"+lang+".wikipedia.org/w/api.php?action=query&format=json&origin=*&generator=search&gsrlimit=1&prop=extracts&exintro&explaintext&exsentences=3&gsrsearch="+encodeURIComponent(term))).json();
-    const p=Object.values(j.query.pages)[0];box.textContent=p.title+": "+p.extract}catch(e){box.textContent="No background found."}
+async function ai(task,n,box){
+  if(!key){box.textContent="Tap “Set AI key” at the bottom of the news list, then open this news again.";return}
+  const id=task+n.link;if(cache[id]){box.textContent=cache[id];return}
+  if(ctl)ctl.abort();const c=ctl=new AbortController();
+  const prompt=task+"\nHeadline: "+n.title+"\nSummary: "+(n.s||"none")+"\nDate: "+n.date;
+  let err="";
+  for(const[model,search]of[["gemini-flash-lite-latest",true],["gemini-flash-lite-latest",false],["gemini-flash-latest",false]]){
+    box.textContent="Analysing…";const timer=setTimeout(()=>c.abort("slow"),25000);
+    try{const t=await call(model,search,prompt,box,c.signal);
+      box.textContent=cache[id]=t+"\n\n⚠ AI-written"+(search?"":" without web search")+". Verify facts and dates.";return}
+    catch(e){if(c.signal.aborted){if(c.signal.reason==="slow")box.textContent="Too slow. Close and open the news again.";return}err=e.message}
+    finally{clearTimeout(timer)}
+  }
+  box.textContent="AI request failed. "+err;
 }
 function show(n){
-  const v=$("view"),w=words(n),ta=/[\u0B80-\u0BFF]/.test(n.title),out=el("p","","txt"),bg=el("p","Loading…");
-  const old=data.filter(m=>m.link!==n.link&&m.date<=n.date&&words(m).filter(x=>w.includes(x)).length>=2).slice(0,5);
-  const rel=el("div");old.forEach(m=>{const b=el("button",m.date+" – "+m.title,"row");b.onclick=()=>{v.close();show(m)};rel.append(b)});
-  if(!old.length)rel.append(el("small","No earlier related news stored yet."));
-  const has=saved.some(s=>s.link===n.link);
-  v.replaceChildren(btn("✕ Close",()=>v.close()),el("small",[n.cat,n.src,n.date].join(" | ")),el("h3",n.title),el("p",n.s||"No summary in this feed."),el("small","Keywords: "+w.slice(0,8).join(", ")),
-    btn("Full analysis",()=>ai("For a TNPSC aspirant, write in "+(ta?"Tamil":"simple English")+" short paragraphs: overview; details (who, what, when, where, why); previous related schemes or events with start dates and who started them; static GK lines. Use only facts you are sure of, say when unsure, and do not invent.",n,out)));
-  if(!ta)v.append(btn("தமிழில் (AI)",()=>ai("Translate the headline and summary into Tamil. Give only the translation.",n,out)),link("Google Translate","https://translate.google.com/?sl=en&tl=ta&op=translate&text="+encodeURIComponent(n.title+". "+(n.s||""))));
-  v.append(link("Read full news ↗",n.link),btn(has?"Remove saved":"Save",()=>{saved=has?saved.filter(s=>s.link!==n.link):[n,...saved];store("saved",JSON.stringify(saved));v.close();draw()}),out,el("h4","Background (Wikipedia, may not match exactly)"),bg,el("h4","Earlier related news"),rel);
-  v.showModal();wiki(w.slice(0,3).join(" "),ta?"ta":"en",bg);
+  const v=$("view"),ta=/[\u0B80-\u0BFF]/.test(n.title),out=el("div","","txt"),has=saved.some(s=>s.link===n.link);
+  const task="You help a TNPSC aspirant. Search for this news if you can. Reply in "+(ta?"Tamil":"simple English")+", in your own words, short paragraphs, under 300 words, plain text with these headings: News overview; Details (who, when, where, why); Related topic (explain the concept, law or scheme behind it, earlier schemes with start date and who started them); Static GK (3 one-line facts); Keywords. Use only facts you are sure of and do not invent.";
+  v.replaceChildren(btn("✕ Close",()=>v.close()),el("small",[n.cat,n.src,n.date].filter(Boolean).join(" | ")),el("h3",n.title),out);
+  if(!ta)v.append(btn("தமிழில்",()=>ai("Translate the headline and summary into Tamil. Give only the translation.",n,out)),btn("English analysis",()=>ai(task,n,out)),link("Google Translate","https://translate.google.com/?sl=en&tl=ta&op=translate&text="+encodeURIComponent(n.title+". "+(n.s||""))));
+  v.append(btn(has?"Remove saved":"Save",()=>{saved=has?saved.filter(s=>s.link!==n.link):[n,...saved];store("saved",JSON.stringify(saved));v.close();draw()}),link("Source ↗",n.link));
+  v.showModal();v.scrollTop=0;ai(task,n,out);
 }
 tabs.forEach(t=>{const b=el("button",t);b.onclick=()=>{tab=t;draw()};$("nav").append(b)});
 $("q").oninput=draw;
+$("view").onclose=()=>{if(ctl)ctl.abort()};
 $("key").onclick=()=>{const v=$("view"),i=el("input");i.type="password";i.placeholder="Paste Gemini API key";v.replaceChildren(el("p","The key stays in this browser only."),i,btn("Save",()=>{key=i.value.trim();store("aikey",key);v.close()}),btn("Close",()=>v.close()));v.showModal()};
 const load=()=>fetch("news.json?"+Date.now()).then(r=>r.json()).then(j=>{data=j.items.filter(n=>!/[\u0900-\u097F]/.test(n.title));updated=j.updated;draw()}).catch(()=>{$("status").textContent="Could not load news."});
 load();setInterval(load,120000);
