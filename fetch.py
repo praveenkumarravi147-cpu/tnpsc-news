@@ -1,6 +1,7 @@
 import json, re, urllib.request, xml.etree.ElementTree as ET
 from html.parser import HTMLParser
 from urllib.parse import quote, unquote, urljoin
+from html import unescape
 from datetime import datetime, timezone, timedelta
 from email.utils import parsedate_to_datetime
 H = "https://www.thehindu.com/"
@@ -16,6 +17,11 @@ FEEDS = {
 G = "https://news.google.com/rss/search?hl=ta&gl=IN&ceid=IN:ta&q="
 for q in ["site:dailythanthi.com", "site:dinamalar.com", "site:hindutamil.in", "தமிழ்நாடு"]:
     FEEDS["TN Live|" + q] = G + quote(q + " when:1d")
+FEEDS["India|ie"] = "https://indianexpress.com/section/india/feed/"
+FEEDS["India|ndtv"] = "https://feeds.feedburner.com/ndtvnews-india-news"
+E = "https://news.google.com/rss/search?hl=en-IN&gl=IN&ceid=IN:en&q="
+FEEDS["India|all"] = E + "India+when:1d"
+FEEDS["Tamil Nadu|all"] = E + "Tamil+Nadu+when:1d"
 IST = timezone(timedelta(hours=5, minutes=30))
 
 TP = "https://www.tnpscthervupettagam.com/"
@@ -92,7 +98,13 @@ for cat, url in FEEDS.items():
                 date = parsedate_to_datetime(i.findtext("pubDate")).astimezone(IST)
             except Exception:
                 date = datetime.now(IST)
-            new.append({"cat": cat.split("|")[0], "title": (i.findtext("title") or "").strip(),
+            link = (i.findtext("link") or "").strip()
+            desc = "" if "news.google.com" in link else re.sub(r"<[^>]+>", " ", unescape(i.findtext("description") or ""))
+            desc = " ".join(desc.split())
+            if len(desc) > 220:
+                desc = desc[:220].rsplit(" ", 1)[0] + "…"
+            src = i.findtext("source") or link.split("/")[2:3][0].replace("www.", "") if link else ""
+            new.append({"s": desc, "src": src, "cat": cat.split("|")[0], "title": (i.findtext("title") or "").strip(),
                         "link": (i.findtext("link") or "").strip(), "date": date.strftime("%Y-%m-%d %H:%M")})
         print("OK", cat)
     except Exception as e:
@@ -102,7 +114,7 @@ items = {n["link"]: n for n in old + new}
 for n in thervupettagam():
     items.setdefault(n["link"], n)  # keep the first date seen
 items = sorted(items.values(), key=lambda n: n["date"], reverse=True)
-items = [n for n in items if n["cat"] not in TPC][:1500] + [n for n in items if n["cat"] in TPC][:1000]
+items = [n for n in items if n["cat"] not in TPC][:1200] + [n for n in items if n["cat"] in TPC][:1000]
 items.sort(key=lambda n: n["date"], reverse=True)
 json.dump({"updated": datetime.now(IST).strftime("%d-%m-%Y %H:%M IST"), "items": items},
-          open("news.json", "w", encoding="utf-8"), ensure_ascii=False)
+          open("news.json", "w", encoding="utf-8"), ensure_ascii=False, indent=0)
