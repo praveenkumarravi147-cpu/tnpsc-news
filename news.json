@@ -1,5 +1,5 @@
 {
-"updated": "01-01-2027 12:11 IST",
+"updated": "01-01-2027 12:17 IST",
 "items": [
 {
 "s": "",
@@ -18,6 +18,14 @@
 "date": "2027-01-01 12:08"
 },
 {
+"s": "This is to be done in the first phase of the scheme; government has given administrative sanction for ₹555 crore",
+"src": "thehindu.com",
+"cat": "India",
+"title": "Tamil Nadu govt. model schools in 10 districts to be upgraded as Perunthalaivar Kamarajar School of Excellence",
+"link": "https://www.thehindu.com/news/national/tamil-nadu/tn-govt-model-schools-in-10-districts-to-be-upgraded-as-perunthalaivar-kamarajar-school-of-excellence/article71879285.ece",
+"date": "2027-01-01 12:07"
+},
+{
 "s": "",
 "src": "Deccan Herald",
 "cat": "Tamil Nadu",
@@ -26,11 +34,27 @@
 "date": "2027-01-01 12:06"
 },
 {
+"s": "At least 26 others are reported missing; avalanche warnings have been issued for 12 J&K districts",
+"src": "thehindu.com",
+"cat": "India",
+"title": "J&K avalanche LIVE updates: Eight Army teams reach avalanche-hit Gurez village after 10-hour trek; 107 rescued",
+"link": "https://www.thehindu.com/news/national/jammu-and-kashmir/jammu-kashmir-bandipora-gurez-avalanche-death-toll-rescue-operations-weather-today-live-updates-january-1-2027/article71878842.ece",
+"date": "2027-01-01 12:06"
+},
+{
 "s": "",
 "src": "tennews.in",
 "cat": "Tamil Nadu",
 "title": "Tamil Nadu allocates Rs 555 Cr for Kamaraj Special Schools in 10 districts - tennews.in",
 "link": "https://news.google.com/rss/articles/CBMimgFBVV95cUxPdk1rYVJXUXNBaG4xOGJpSnR0d1V6UXNpME5pWVQ1Q0NfcHJxMHdDRktSLUhfVHdXSzBkSjl4eW9nM08yU2hFZXRJYmF0bzJ3bUtPSDJwRjZPNVZnUHpNdDU5amFUZGFLNURLTjdsVEtweVR6b1E0U0NrUURTWUxkMzN5aGYtMTliQy14SEN5MjhRU1BZcEdqZ1Vn?oc=5",
+"date": "2027-01-01 12:05"
+},
+{
+"s": "The newly appointed JD(U) chief, however, added that the party will hold discussions and subsequently “things will move forward accordingly” in regard to the timing of his elevation and role",
+"src": "thehindu.com",
+"cat": "India",
+"title": "Nishant Kumar doing well as Bihar Health Minister, will lead party in future: JDU chief Sanjay Jha",
+"link": "https://www.thehindu.com/news/national/bihar/nishant-kumar-doing-well-as-bihar-health-minister-will-lead-party-in-future-jdu-chief-sanjay-jha/article71879297.ece",
 "date": "2027-01-01 12:05"
 },
 {
@@ -106,14 +130,6 @@
 "date": "2027-01-01 12:00"
 },
 {
-"s": "This is to be done in the first phase of the scheme, for which the government has given administrative sanction for ₹555 crore",
-"src": "thehindu.com",
-"cat": "India",
-"title": "T.N. govt. model schools in 10 districts to be upgraded as Perunthalaivar Kamarajar School of Excellence",
-"link": "https://www.thehindu.com/news/national/tamil-nadu/tn-govt-model-schools-in-10-districts-to-be-upgraded-as-perunthalaivar-kamarajar-school-of-excellence/article71879285.ece",
-"date": "2027-01-01 11:57"
-},
-{
 "s": "",
 "src": "The Hindu",
 "cat": "Tamil Nadu",
@@ -168,14 +184,6 @@
 "title": "Railways (Amendment) Act, 2026 - www.pib.gov.in",
 "link": "https://news.google.com/rss/articles/CBMia0FVX3lxTE5OY2xvSkVoazVyU2VQZUxvRVFPcTVIX19KRExsVXBidEpTUzNFa3JlMmxzcVFaaERCYkU5T01vWGc1UjlqTWpVanZJUUVmYU1uT1pmbVZxVGF1djV6NXlsTUlXaG13dFdmc0ZF?oc=5",
 "date": "2027-01-01 11:52"
-},
-{
-"s": "At least 26 others are reported missing; avalanche warnings have been issued for 12 J&K districts",
-"src": "thehindu.com",
-"cat": "India",
-"title": "J&K avalanche LIVE updates: Eight Army teams reach avalanche-hit Gurez village after 10-hour trek; 107 rescued",
-"link": "https://www.thehindu.com/news/national/jammu-and-kashmir/jammu-kashmir-bandipora-gurez-avalanche-death-toll-rescue-operations-weather-today-live-updates-january-1-2027/article71878842.ece",
-"date": "2027-01-01 11:50"
 },
 {
 "s": "",
@@ -268,7 +276,7 @@
 {
 "s": "India had about 1.8 crore D-PNG connection households until October 31, 2026",
 "src": "thehindu.com",
-"cat": "India",
+"cat": "Economy",
 "title": "CGDs to pay ₹750 penalty for every domestic piped gas connection short of stipulated target",
 "link": "https://www.thehindu.com/business/Industry/cgds-to-pay-750-penalty-for-every-domestic-piped-gas-connection-short-of-stipulated-target/article71879191.ece",
 "date": "2027-01-01 11:45"
@@ -972,7 +980,7 @@
 {
 "s": "New back-series data shows the Modi government’s second term saw the second-slowest growth despite the COVID-19 impact being smaller and the recovery being better than earlier estimated",
 "src": "thehindu.com",
-"cat": "India",
+"cat": "Economy",
 "title": "Modi’s first term saw lowest average growth since 1999, new government data show",
 "link": "https://www.thehindu.com/business/Economy/modis-first-term-saw-lowest-average-growth-since-1999-new-government-data-shows/article71876584.ece",
 "date": "2027-01-01 10:59"
@@ -6870,7 +6878,7 @@
 {
 "s": "India’s copper exports to the U.S. are relatively small, and refined copper makes up less than 0.5% of that amount",
 "src": "thehindu.com",
-"cat": "World",
+"cat": "Economy",
 "title": "U.S. widens Section 232 tariffs to include refined copper, experts say Indian exports won’t be hit",
 "link": "https://www.thehindu.com/business/Economy/us-widens-section-232-tariffs-to-include-refined-copper-experts-say-indian-exports-wont-be-hit/article71876190.ece",
 "date": "2026-12-31 16:05"
@@ -9238,14 +9246,6 @@
 "title": "கொசு உற்பத்தி ஆதாரங்களை அழிக்காதவர்களிடம் ஓராண்டில் ரூ.78 லட்சம் அபராதம் வசூல் - Hindu Tamil Thisai",
 "link": "https://news.google.com/rss/articles/CBMi2gFBVV95cUxQWS0wTnpnWTQzTDFTLVZjc3JURjRNZFlFaDNmY0JVRWQ3dTN2M2tSUnFFOHctYTU2ZGJEMmU3LS15SHlBbGFoYWQ3ZE5qR195MVVweDNJc3dXWGw5MEJtOUJLcjQ2cllvcDljZ2lUVUdkT0JPbzdSckdHUVQ1dEUwWlctY04yQWxPM0NUOTUyMXhxZnJ2a1FsYXlTblNWMkVLRDctZEtXT3psQ0FOWlVlY0VZeUVQYURjNF92NXREZlVxX01zM0FGQmQxNmluelBlYTFBVjlzdVI0d9IB5wFBVV95cUxNamZQdkd5UTF2QmlabWhhN0dNQ3hOSm5CSmw3d0MwYm9UX1ZrZ3lQVDZXWDFQaDRnT1EzY29ma0tLeVZ2TkNXWnZkM2hjZzJuM1JlX0tpRm0tWXJNQnB6NGRaNEhveE5ady1Zd0twVXZ3V3VYU1p5YnBMelJDYU5CdmhWclI3Z0hEVDdUYUdXTXlrQ1VaeXFIdjB1YXBFci1wZzQ3eURhakJCMVM5UmtQOHdVWmRlY2xsN3ZoOU9DY3hoMV9IdlVxXzlORERmcnl5Wm00TVdLaV9xRnphNHVZMlhIemNtT0k?oc=5",
 "date": "2026-12-31 09:38"
-},
-{
-"s": "The Rose Parade, a spectacle of flower-bedecked floats, marching bands and equestrian teams, has only been cancelled four other times in its 136-year history, during the Second World War and the COVID-19 pandemic",
-"src": "thehindu.com",
-"cat": "World",
-"title": "Flood, avalanche warnings posted as California braces for year-end storms",
-"link": "https://www.thehindu.com/news/international/flood-avalanche-warnings-posted-as-california-braces-for-year-end-storms/article71875238.ece",
-"date": "2026-12-31 09:31"
 },
 {
 "cat": "PDFs",
