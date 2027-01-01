@@ -19,15 +19,18 @@ dialog{width:min(680px,96vw);max-height:90vh;border:0;border-radius:14px;padding
 .txt h5{margin:12px 0 4px;padding:2px 8px;border-left:5px solid #f59e0b;color:#f59e0b;font-size:16px}.txt .sub{color:#60a5fa;margin-right:4px}
 .pdf{float:right}#print{display:none}
 @media print{:root{--bg:#fff;--card:#fff;--ink:#000;--muted:#444;--line:#999}*{-webkit-print-color-adjust:exact;print-color-adjust:exact}body>*:not(#print){display:none!important}#print{display:block;padding:10px}}
+#updated{color:#fff}.day{margin:16px 0 4px;padding:6px 12px;background:#14233b;color:#d7b66d;border-radius:8px;font-size:15px}
 .note{display:block;margin-top:12px;color:var(--muted);font-size:13px}
 </style></head><body>
-<header><b>TNPSC News</b><nav id="nav"></nav></header>
+<header><b>TNPSC News</b><small id="updated"></small><nav id="nav"></nav></header>
 <main><input id="q" placeholder="Search news"><small id="status">Loading…</small><div id="list"></div><button class="act" id="key">Set AI key</button></main>
 <dialog id="view"></dialog><div id="print"></div>
 <script>
 const topics={"Polity":/constitution|parliament|assembly|court|bill\b|amendment|election|governor|நீதிமன்ற|சட்ட|தேர்தல்|ஆளுநர்/i,"Economy":/econom|budget|gdp|gst|rbi|bank|inflation|trade|பொருளாதார|பட்ஜெட்|வங்கி/i,"Schemes":/scheme|yojana|mission|thittam|திட்டம்|திட்டத்/i,"Science":/isro|space|science|satellite|\bAI\b|vaccine|விண்வெளி|அறிவியல்|இஸ்ரோ/i,"Environment":/climate|environment|forest|wildlife|species|pollution|monsoon|சுற்றுச்சூழல்|வனம்|பருவமழை/i,"Awards":/award|prize|medal|appoint|sworn|விருது|பதக்க|நியமன/i};
 const tabs=["All News","Tamil Nadu","India","World",...Object.keys(topics),"Current Affairs","PDFs","Saved"];
 const stop=new Set("the and for with from that this after over says said will new its his her their have has are was were into about amid more than tamil nadu india news".split(" "));
+const skip=/சினிமா|திரைப்பட|நடிக|நடிகை|ரஜினி|விஜய் சேதுபதி|ராசி|ஜோதிட|\bcinema\b|\bmovie\b|\bfilm\b|\bactor\b|\bactress\b|box office|trailer|bollywood|kollywood|horoscope|astrology/i;
+const nice=d=>new Date(d.slice(0,10)+"T00:00").toLocaleDateString("en-GB",{day:"2-digit",month:"short",year:"numeric"});
 let data=[],tab=tabs[0],updated="",saved=[],key="";
 try{saved=JSON.parse(localStorage.getItem("saved"))||[];key=localStorage.getItem("aikey")||""}catch(e){}
 const $=id=>document.getElementById(id);
@@ -40,8 +43,13 @@ const match=n=>tab==="All News"||tab==="Saved"||(topics[tab]?topics[tab].test(n.
 function draw(){
   [...$("nav").children].forEach(b=>b.classList.toggle("on",b.textContent===tab));
   const q=$("q").value.toLowerCase(),rows=(tab==="Saved"?saved:data).filter(n=>match(n)&&n.title.toLowerCase().includes(q));
-  $("status").textContent=tab+": "+rows.length+" items | Updated "+updated;
-  $("list").replaceChildren(...rows.slice(0,200).map(n=>{const b=el("button","","row");b.append(el("span",n.title),el("small",[n.date,n.src||n.cat].join(" | ")));b.onclick=()=>show(n);return b}));
+  $("status").textContent=tab+": "+rows.length+" items";
+  $("updated").textContent="Website last updated: "+updated;
+  let day="";const out=[];
+  [...rows].sort((x,y)=>y.date.localeCompare(x.date)).slice(0,300).forEach(n=>{
+    const d=n.date.slice(0,10);if(d!==day){day=d;out.push(el("h3",nice(d),"day"))}
+    const b=el("button","","row");b.append(el("span",n.title),el("small",[n.date.slice(11),n.src||n.cat].filter(Boolean).join(" | ")));b.onclick=()=>show(n);out.push(b)});
+  $("list").replaceChildren(...out);
 }
 const cache={};let ctl=null;
 function render(box,text){
@@ -97,7 +105,7 @@ async function ai(task,n,box){
 }
 function show(n){
   const v=$("view"),ta=/[\u0B80-\u0BFF]/.test(n.title),out=el("div","","txt"),has=saved.some(s=>s.link===n.link);
-  const task="You are writing detailed exam notes for a TNPSC Group I and II aspirant. Search for this news if you can. Reply in "+(ta?"Tamil":"simple English")+", in your own words, 1200 to 1600 words, with no greeting. Start main headings with ## and sub-headings with ### . Main headings: News overview; Details; History and timeline of the related scheme or issue; Subject-wise analysis (a ### sub-heading for each that truly applies: Polity, History, Geography, Economy, Science and Technology, Environment, Social issues, Tamil Nadu); Related schemes (each with start date, who started it, aim); TNPSC Mains analysis (### Significance, ### Constitutional and legal link, ### Achievements and data, ### Challenges, ### Criticism, ### Way forward, ### Conclusion); Static GK (20 one-line facts); Practice questions (5 MCQs with answers and 2 Mains questions, labelled as practice, not previous-year questions); Keywords. Quote a previous-year TNPSC question only if search results show its exam and year. Highlight only with {P|person} {L|place} {K|scheme, Act, organisation or key term}, never nested, no **. Write dates like 23 Jul 2008 without braces. Put __ around the one key sentence of each main section. Never invent dates, data, events or announcements: give only the year, or say not confirmed.";
+  const task="You are writing exam notes for a TNPSC Group I and II aspirant. Search for this news if you can. Reply in "+(ta?"Tamil":"simple English")+", in your own words, with no greeting. First decide whether the news itself is useful for the exam. Cinema, celebrity, party quarrels, routine crime, accidents and greetings are not: for those reply only with ## Not important for TNPSC and two lines saying what happened. Otherwise write only about the exact subject of the news: never stretch it to loosely connected topics, schemes or Articles, and leave out any section that does not directly apply. Length 300 to 900 words, as the topic deserves. Use ## for main headings and ### for sub-headings, chosen from: News overview; Key facts; Background and timeline; Directly related schemes or laws; TNPSC Mains points; Prelims static GK (up to 10 facts directly on this subject); Practice questions; Keywords. Highlight only with {P|person} {L|place} {K|scheme, Act, organisation or key term}, never nested, no **. Write dates like 23 Jul 2008. Put __ around the key sentence of each main section. Never invent dates, data, events or announcements: say not confirmed.";
   const save=btn("⬇ PDF",()=>pdf(n,out));save.classList.add("pdf");
   v.replaceChildren(btn("✕ Close",()=>v.close()),save,el("small",[n.cat,n.src,n.date].filter(Boolean).join(" | ")),el("h3",n.title),out);
   if(!ta)v.append(btn("தமிழில்",()=>ai("Translate the headline and summary into Tamil. Give only the translation.",n,out)),btn("English analysis",()=>ai(task,n,out)),link("Google Translate","https://translate.google.com/?sl=en&tl=ta&op=translate&text="+encodeURIComponent(n.title+". "+(n.s||""))));
@@ -108,6 +116,6 @@ tabs.forEach(t=>{const b=el("button",t);b.onclick=()=>{tab=t;draw()};$("nav").ap
 $("q").oninput=draw;
 $("view").onclose=()=>{if(ctl)ctl.abort()};
 $("key").onclick=()=>{const v=$("view"),i=el("input");i.type="password";i.placeholder="Paste Gemini API key";v.replaceChildren(el("p","The key stays in this browser only."),i,btn("Save",()=>{key=i.value.trim();store("aikey",key);v.close()}),btn("Close",()=>v.close()));v.showModal()};
-const load=()=>fetch("news.json?"+Date.now()).then(r=>r.json()).then(j=>{data=j.items.filter(n=>!/[\u0900-\u097F]/.test(n.title));updated=j.updated;draw()}).catch(()=>{$("status").textContent="Could not load news."});
+const load=()=>fetch("news.json?"+Date.now()).then(r=>r.json()).then(j=>{data=j.items.filter(n=>!skip.test(n.title+" "+(n.s||""))&&!/[\u0900-\u097F]/.test(n.title));updated=j.updated;draw()}).catch(()=>{$("status").textContent="Could not load news."});
 load();setInterval(load,120000);
 </script></body></html>
