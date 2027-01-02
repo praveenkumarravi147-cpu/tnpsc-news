@@ -62,33 +62,27 @@ const words=n=>[...new Set((n.title.replace(/ - [^-]+$/,"").match(/[\p{L}\p{M}\p
 const examPattern=/\b(TNPSC|UPSC|SSC|RRB|IBPS|SBI|NTA|UGC|NET|NEET|JEE|CUET|CTET|TET|TRB|competitive exam|civil services|group [1-4]|group [ivx]+|recruitment|vacancy|notification|admit card|hall ticket|answer key|question paper|exam date|examination|result|merit list|syllabus|eligibility|entrance test|scholarship|fellowship|education policy|school education|university|college|public service commission)\b|டி.என்.பி.எஸ்.சி|டிஎன்பிஎஸ்சி|யுபிஎஸ்சி|தேர்வு|போட்டித் தேர்வு|குரூப் [1-4]|குரூப் [ஐவி]+|பணியிடங்கள்|வேலைவாய்ப்பு|அறிவிப்பு|ஹால் டிக்கெட்|நுழைவுச்சீட்டு|விடைக்குறிப்பு|தேர்வு முடிவு|பாடத்திட்டம்|கல்வி/i;
 const isExamNews=n=>examPattern.test([n.title,n.s,n.cat].filter(Boolean).join(" "));
 const match=n=>tab==="All News"||tab==="Saved"||(tab==="EXAM NEWS"?isExamNews(n):(topics[tab]?topics[tab].test(n.title+" "+(n.s||"")):n.cat===tab||(tab==="Tamil Nadu"&&n.cat==="TN Live")));
-const imageCache={};
+const imageCache={},imagePending=new Map();
+try{const c=JSON.parse(localStorage.getItem("tnpscImageCacheV2")||"{}");for(const [k,v] of Object.entries(c))if(v&&v.url&&Date.now()-v.at<30*864e5)imageCache[k]=v.url}catch(e){}
 function placeholderImage(label="Related image unavailable"){return "data:image/svg+xml;charset=UTF-8,"+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 180"><rect width="320" height="180" fill="#e8edf4"/><path d="M0 145L90 65l55 48 48-38 127 95v10H0z" fill="#cbd5e1"/><circle cx="245" cy="48" r="19" fill="#d7b66d"/><text x="160" y="165" text-anchor="middle" font-family="Arial" font-size="12" fill="#526176">'+label+'</text></svg>')}
-async function loadNewsImage(n,img){
-  const id=n.link||n.title;
-  if(imageCache[id]){img.src=imageCache[id];return}
-  if(n.img&&/^https?:/.test(n.img)){imageCache[id]=n.img;img.src=n.img;return}
-  const clean=n.title.replace(/ - [^-]+$/,'').replace(/[^\p{L}\p{M}\p{N} ]/gu,' ').replace(/\s+/g,' ').trim();
-  const terms=words(n).slice(0,7).join(' ');
-  const queries=[clean.slice(0,120),terms].filter((x,i,a)=>x&&a.indexOf(x)===i);
-  try{
-    for(const query of queries){
-      const api='https://commons.wikimedia.org/w/api.php?action=query&list=search&srnamespace=6&srlimit=6&srsearch='+encodeURIComponent(query)+'&format=json&origin=*';
-      const r=await fetch(api,{mode:'cors'});if(!r.ok)continue;const j=await r.json();
-      const files=(j.query?.search||[]).filter(x=>/\.(jpg|jpeg|png|webp)$/i.test(x.title));
-      for(const f of files){
-        const u='https://commons.wikimedia.org/w/api.php?action=query&titles='+encodeURIComponent(f.title)+'&prop=imageinfo&iiprop=url&iiurlwidth=720&format=json&origin=*';
-        const rr=await fetch(u,{mode:'cors'});if(!rr.ok)continue;const jj=await rr.json();
-        const page=Object.values(jj.query?.pages||{})[0],info=page?.imageinfo?.[0];
-        if(info?.thumburl||info?.url){const url=info.thumburl||info.url;imageCache[id]=url;if(img.isConnected)img.src=url;img.dataset.credit='Wikimedia Commons: '+f.title;return}
-      }
-    }
-    // Wikipedia article thumbnails are a second, independent source when Commons has no match.
-    const api='https://en.wikipedia.org/w/api.php?action=query&generator=search&gsrsearch='+encodeURIComponent(clean)+'&gsrlimit=4&prop=pageimages&piprop=thumbnail&pithumbsize=720&format=json&origin=*';
-    const r=await fetch(api,{mode:'cors'});if(r.ok){const j=await r.json();const page=Object.values(j.query?.pages||{}).find(x=>x.thumbnail?.source);if(page){imageCache[id]=page.thumbnail.source;if(img.isConnected){img.src=page.thumbnail.source;img.dataset.credit='Wikipedia: '+page.title}return}}
-  }catch(e){/* Keep a clear unavailable state instead of a broken or unrelated image. */}
-  if(img.isConnected){img.src=placeholderImage('No suitable image found');img.dataset.credit='No suitable image found; image not fabricated'}
+function rememberImage(id,url){imageCache[id]=url;try{const c=JSON.parse(localStorage.getItem("tnpscImageCacheV2")||"{}");c[id]={url,at:Date.now()};const a=Object.entries(c).sort((x,y)=>y[1].at-x[1].at).slice(0,220);localStorage.setItem("tnpscImageCacheV2",JSON.stringify(Object.fromEntries(a)))}catch(e){}}
+async function findNewsImage(n){
+ const clean=n.title.replace(/\s+-\s+[^-]+$/,'').replace(/[^\p{L}\p{M}\p{N} ]/gu,' ').replace(/\s+/g,' ').trim();
+ const query=clean.slice(0,110)||words(n).slice(0,6).join(' ');
+ if(n.img&&/^https?:/.test(n.img))return n.img;
+ // One Commons request per visible story, returning thumbnails in the same response.
+ try{const api='https://commons.wikimedia.org/w/api.php?action=query&generator=search&gsrnamespace=6&gsrlimit=6&gsrsearch='+encodeURIComponent(query)+'&prop=imageinfo&iiprop=url&iiurlwidth=720&format=json&origin=*';const r=await fetch(api,{mode:'cors',signal:AbortSignal.timeout(10000)});if(r.ok){const j=await r.json();const pages=Object.values(j.query?.pages||{});const p=pages.find(x=>x.imageinfo?.[0]?.thumburl||x.imageinfo?.[0]?.url);const info=p?.imageinfo?.[0];if(info)return info.thumburl||info.url}}catch(e){}
+ // Independent open-licensed image index.
+ try{const r=await fetch('https://api.openverse.org/v1/images/?q='+encodeURIComponent(query)+'&page_size=8',{mode:'cors',signal:AbortSignal.timeout(10000)});if(r.ok){const j=await r.json();const x=(j.results||[]).find(v=>v.thumbnail&&v.url);if(x)return x.thumbnail}}catch(e){}
+ // Wikipedia article thumbnail fallback.
+ try{const api='https://en.wikipedia.org/w/api.php?action=query&generator=search&gsrsearch='+encodeURIComponent(query)+'&gsrlimit=5&prop=pageimages&piprop=thumbnail&pithumbsize=720&format=json&origin=*';const r=await fetch(api,{mode:'cors',signal:AbortSignal.timeout(10000)});if(r.ok){const j=await r.json();const p=Object.values(j.query?.pages||{}).find(x=>x.thumbnail?.source);if(p)return p.thumbnail.source}}catch(e){}
+ return null;
 }
+async function loadNewsImage(n,img){const id=n.link||n.title;const apply=u=>{if(img.isConnected){img.src=u||placeholderImage("No suitable image found");img.dataset.credit=u?"Related image source":"No suitable matching image found"}};
+ if(imageCache[id]){apply(imageCache[id]);return}if(imagePending.has(id)){apply(await imagePending.get(id));return}
+ const job=findNewsImage(n);imagePending.set(id,job);const url=await job;imagePending.delete(id);if(url)rememberImage(id,url);apply(url)}
+let imageObserver=null;if("IntersectionObserver" in window)imageObserver=new IntersectionObserver(es=>{for(const e of es)if(e.isIntersecting){imageObserver.unobserve(e.target);if(e.target._newsItem)loadNewsImage(e.target._newsItem,e.target)}},{rootMargin:"500px 0px"});
+function queueNewsImage(n,img){img._newsItem=n;const id=n.link||n.title;if(imageCache[id]){img.src=imageCache[id];return}if(imageObserver)imageObserver.observe(img);else loadNewsImage(n,img)}
 function draw(){
   [...$("nav").children].forEach(b=>b.classList.toggle("on",b.textContent===tab));
   const q=$("q").value.toLowerCase(),all=(tab==="Saved"?saved:data).filter(match);
@@ -98,7 +92,7 @@ function draw(){
   const rows=all.filter(n=>q?n.title.toLowerCase().includes(q):n.date.slice(0,10)===day).sort((x,y)=>y.date.localeCompare(x.date)).slice(0,300);
   $("status").textContent=tab+": "+rows.length+" news"+(q?" found":day?" on "+nice(day):"");
   savePageState();
-  $("list").replaceChildren(...rows.map(n=>{const b=el("button","","row"),im=el("img","","news-thumb"),copy=el("div","","row-copy");im.alt="Related photograph for: "+n.title;im.loading="lazy";im.src=placeholderImage("Loading related image");im.onerror=()=>{im.onerror=null;im.src=placeholderImage("Image unavailable")};copy.append(el("span",n.title),el("small",[q?n.date:n.date.slice(11),n.src||n.cat].filter(Boolean).join(" | ")));b.append(im,copy);b.onclick=()=>show(n);loadNewsImage(n,im);return b}));
+  $("list").replaceChildren(...rows.map(n=>{const b=el("button","","row"),im=el("img","","news-thumb"),copy=el("div","","row-copy");im.alt="Related photograph for: "+n.title;im.loading="lazy";im.src=placeholderImage("Loading related image");im.onerror=()=>{im.onerror=null;im.src=placeholderImage("Image unavailable")};copy.append(el("span",n.title),el("small",[q?n.date:n.date.slice(11),n.src||n.cat].filter(Boolean).join(" | ")));b.append(im,copy);b.onclick=()=>show(n);queueNewsImage(n,im);return b}));
 }
 const cache={};let ctl=null,noSearch=false,noThink=false;
 function board(line){
